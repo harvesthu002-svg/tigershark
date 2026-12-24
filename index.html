@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海虎：磁場人生</title>
+<!-- 中國版：不載入任何境外資源（不用 Google 字型），改用裝置內建的中文黑體 -->
+<meta name="claude:search" content="以港漫《海虎》世界為背景的非官方同人文字人生模擬遊戲。玩家從八歲開始修行、覺醒電流推動與磁場力量、拜師學絕招，二十歲加入藍夢公司、天國、雄獅會或海虎一方，在強者之戰中逐一挑戰原作強者。深海藍底配電光青與虎紋橙，類似聖杯戰爭模擬器的轉生式人生遊戲。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf2f7,#06121f);--card:light-dark(#ffffff,#0d1f33);--ink:light-dark(#0a1724,#e6f1fa);--mute:light-dark(#4d6275,#8aa3b8);--line:light-dark(#c7d6e2,#1d3550);--cyan:light-dark(#007c9e,#3fd7ff);--tiger:light-dark(#c4520a,#ff8a2b);--red:light-dark(#b3261e,#ff6b62);--sea:#06213a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang TC","PingFang SC","Microsoft JhengHei","Microsoft YaHei","Noto Sans CJK TC","Noto Sans TC","Source Han Sans TC","Heiti TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:var(--sea);color:#e6f1fa;overflow:hidden}
+.hero svg{display:block;width:100%;height:clamp(240px,42vh,440px)}
+.hero .t{position:absolute;left:0;right:0;bottom:0;padding:16px max(16px,calc(50% - 600px));background:linear-gradient(transparent,#06213aee 60%)}
+.hero h1{font-size:clamp(34px,8vw,52px);font-weight:900;letter-spacing:.02em}
+.hero p{margin:4px 0 0;color:#9fc4dc;font-size:14px}
+.hero h1{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.hero .by{font-size:15px;font-weight:700;color:#ff8a2b;letter-spacing:0}
+.ring{transform-origin:50% 50%;animation:spin 40s linear infinite}
+.ring.b{animation-duration:60s;animation-direction:reverse}
+.bolt{animation:flick 3.2s steps(1) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flick{0%,86%{opacity:0}88%,92%{opacity:1}90%,100%{opacity:.2}}
+</style>
+<header class="hero">
+  <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#bff4ff"/><stop offset=".35" stop-color="#3fd7ff"/><stop offset="1" stop-color="#3fd7ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3a5e"/><stop offset="1" stop-color="#041526"/></linearGradient>
+    </defs>
+    <rect width="1200" height="520" fill="url(#sea)"/>
+    <g fill="none" stroke="#3fd7ff" stroke-opacity=".35">
+      <g class="ring"><ellipse cx="600" cy="230" rx="420" ry="120"/><ellipse cx="600" cy="230" rx="300" ry="190" stroke-dasharray="6 14"/></g>
+      <g class="ring b"><ellipse cx="600" cy="230" rx="200" ry="230" stroke-dasharray="2 10"/><ellipse cx="600" cy="230" rx="520" ry="70" stroke-opacity=".2"/></g>
+    </g>
+    <circle cx="600" cy="230" r="150" fill="url(#core)" opacity=".55"/>
+    <path class="bolt" d="M612 80 L560 220 L610 214 L572 380 L668 196 L616 204 L652 80Z" fill="#e8fbff"/>
+    <g fill="#ff8a2b" opacity=".9">
+      <path d="M0 120 C120 100 210 140 300 128 C220 150 120 150 0 160Z"/>
+      <path d="M0 200 C140 176 230 214 330 204 C240 230 120 232 0 240Z"/>
+      <path d="M1200 140 C1080 118 990 158 900 146 C980 170 1080 170 1200 180Z"/>
+      <path d="M1200 222 C1060 198 970 236 870 226 C960 252 1080 254 1200 262Z"/>
+    </g>
+    <g fill="#0b3a5e"><path d="M0 400 Q150 360 300 400 T600 400 T900 400 T1200 400 V520 H0Z"/></g>
+    <g fill="#041526"><path d="M0 440 Q150 410 300 440 T600 440 T900 440 T1200 440 V520 H0Z"/></g>
+  </svg>
+  <div class="t">
+    <h1>海虎：磁場人生<span class="by">同人遊戲作者：Harvesthu</span></h1>
+    <p>非官方同人遊戲 · 人物與設定取材自溫日良主編的港漫《海虎》，數值為遊戲平衡設定</p>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.who{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.who h2{font-size:24px;font-weight:900}
+.who span{color:var(--mute);font-size:14px}
+.meter{margin:14px 0 4px;position:relative;height:16px;border-radius:8px;background:light-dark(#d9e6ef,#132b44);overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cyan),var(--tiger));border-radius:8px;transition:width .5s}
+.meter b{position:absolute;top:0;bottom:0;width:2px;background:var(--card);opacity:.8}
+.mlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.pw{font-size:clamp(28px,6vw,40px);font-weight:900;color:var(--cyan);line-height:1.1;margin-top:8px}
+.tier{font-size:14px;color:var(--tiger);font-weight:700}
+.flow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--mute)}
+.flow span{flex:none;min-width:6.5em}
+.fbar{flex:1;position:relative;height:8px;border-radius:4px;background:light-dark(#d9e6ef,#132b44);overflow:hidden}
+.fbar i{position:absolute;inset:0 auto 0 0;background:var(--cyan);border-radius:4px;transition:width .4s}
+.fbar b{position:absolute;top:0;bottom:0;width:2px;background:var(--card)}
+.fight .flow{display:block;margin-top:0;font-size:13px}
+.fight .flow span{display:block;min-width:0}
+.fight .fbar{margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stat{background:light-dark(#f1f6fa,#0a1a2b);border-radius:10px;padding:8px 10px}
+.stat small{display:block;color:var(--mute);font-size:13px}
+.stat strong{font-size:20px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.tag.on{border-color:var(--tiger);color:var(--tiger)}
+</style>
+
+<style>
+.card h3{font-size:22px;font-weight:900;margin-bottom:8px}
+.card .body{white-space:pre-line}
+.choices{display:grid;gap:10px;margin-top:16px}
+.ch{text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:light-dark(#f4f9fc,#10263d);color:var(--ink)}
+.ch:hover{border-color:var(--cyan)}
+.ch b{display:block}
+.ch small{color:var(--mute);font-size:13px}
+.ch.hot{border-color:var(--tiger);background:light-dark(#fff3ea,#2a1a0c)}
+.ch:disabled{opacity:.45;cursor:not-allowed}
+.ch[data-k="b:sd"]{border:2px solid var(--red);background:light-dark(#fdecea,#2d0f0d)}
+.ch[data-k="b:sd"] b{color:var(--red)}
+.field{display:grid;gap:6px;margin:12px 0}
+.sw{display:flex;gap:12px;align-items:flex-start;margin:4px 0 12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+.sw input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.sw b{display:block;color:var(--red)}
+.sw small{color:var(--mute);font-size:13px}
+.sw:has(input:checked){border-color:var(--red);background:light-dark(#fdecea,#2d0f0d)}
+.sw.slow input{accent-color:var(--cyan)}
+.sw.slow b{color:var(--cyan)}
+.sw.slow:has(input:checked){border-color:var(--cyan);background:light-dark(#e8f6fb,#0a2233)}
+.field input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.res{margin-top:12px;padding:10px 12px;border-left:3px solid var(--cyan);background:light-dark(#eef7fb,#0a1a2b);border-radius:0 10px 10px 0}
+.fight{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:8px 0 12px}
+.fight div small{color:var(--mute);font-size:13px}
+.hp{height:12px;border-radius:6px;background:light-dark(#e3d7d7,#2b1616);overflow:hidden;margin-top:4px}
+.hp i{display:block;height:100%;background:var(--red);transition:width .4s}
+.hp.me i{background:var(--cyan)}
+.blog{font-size:14px;color:var(--mute);max-height:180px;overflow:auto;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.blog p{margin:2px 0}
+</style>
+
+<style>
+.sub{margin:18px 0 8px;font-size:15px;color:var(--mute);font-weight:700}
+.hint{font-size:13px;color:var(--mute);margin:6px 0}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ct{text-align:left;min-height:64px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:light-dark(#f4f9fc,#10263d);color:var(--ink)}
+.ct b{display:block;font-size:15px}.ct small{color:var(--mute);font-size:13px}
+.ct em{display:block;font-style:normal;font-size:12px;color:var(--cyan);margin-top:2px}
+.ct.me{border-color:var(--cyan);background:light-dark(#e8f6fb,#0a2233);opacity:1}
+.pp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pp .ch{min-height:44px;padding:6px 12px}
+.pb{font-size:13px;color:var(--mute)}
+.mb{display:inline-block;width:46px;height:7px;border-radius:4px;background:light-dark(#d9e6ef,#132b44);overflow:hidden;vertical-align:middle}
+.mb i{display:block;height:100%;background:var(--cyan)}.mb.h i{background:var(--red)}
+.rt{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
+.rt.bad{color:var(--red);border-color:var(--red)}.rt.ok{color:var(--cyan);border-color:var(--cyan)}
+.log h3{font-size:18px;font-weight:900;margin-bottom:8px}
+.log ol{list-style:none;margin:0;padding:0;max-height:60vh;overflow:auto}
+.log li{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log li em{font-style:normal;color:var(--tiger);font-weight:700;margin-right:6px}
+.log li.big{color:var(--cyan);font-weight:700}
+.hist{margin-top:14px;font-size:14px;color:var(--mute)}
+.hist summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tools button,.rs{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute)}
+.rs.warn{border-color:var(--red);color:var(--red);font-weight:700}
+.flash{animation:fl .8s}
+@keyframes fl{0%{box-shadow:0 0 0 3px var(--tiger)}100%{box-shadow:0 0 0 0 transparent}}
+</style>
+<main>
+  <div style="display:grid;gap:16px">
+    <section class="panel" id="status"></section>
+    <section class="panel card" id="card" aria-live="polite"></section>
+  </div>
+  <section class="panel log">
+    <h3>人生紀錄</h3>
+    <ol id="log"></ol>
+    <details class="hist"><summary>過往人生</summary><div id="hist"></div></details>
+    <div class="tools"><button id="restart" class="rs">重新投胎</button></div>
+  </section>
+</main>
+
+<script id="logic">
+{
+/* ===== 資料 ===== */
+const ORIGINS = {
+  harbor: {n:'香港漁村', d:'在海邊長大，水性好，鄰里情深。', st:{body:30,mind:20,wit:15,bond:30,money:10}, aw:.05},
+  ny:     {n:'紐約貧民窟', d:'街頭打滾出身，拳頭比道理有用。', st:{body:38,mind:15,wit:15,bond:20,money:5}, aw:.04},
+  orphan: {n:'藍夢孤兒院', d:'被藍夢公司收養的孩子之一，從小接受測試。', st:{body:24,mind:30,wit:32,bond:10,money:20}, aw:.12, talent:.2},
+  heaven: {n:'天國子民', d:'在地獄統治的天國長大，崇拜強者。', st:{body:30,mind:25,wit:20,bond:25,money:15}, aw:.08},
+  japan:  {n:'日本道場', d:'道場師範之子，基本功紮實。', st:{body:32,mind:30,wit:20,bond:20,money:15}, aw:.05},
+  shounan:{n:'首男道', d:'生來就有五十萬匹，卻被命運鎖在六十八萬匹。只有當身邊的人願意把心交給你，鎖才會打開。', st:{body:40,mind:30,wit:15,bond:5,money:5}, aw:0, path:1},
+};
+// 遊戲用的強者數值（p = 匹，r = 完全境界）：為平衡設定，非原作數據
+const CH = {
+  gang:   {n:'鋼顎', e:'貧民窟老大', fac:'none', p:30000, r:2},
+  qin:    {n:'秦虹', e:'野豹', fac:'blue', p:80000, r:4},
+  virus:  {n:'湯姆', e:'病毒', fac:'blue', p:120000, r:5},
+  tony:   {n:'東尼·雷', e:'電眼', fac:'lion', p:150000, r:6},
+  pam:    {n:'破夢', e:'受洗的拳手', fac:'heaven', p:180000, r:5},
+  leo:    {n:'雷文', e:'雄獅', fac:'lion', p:920000, r:6},
+  autumn: {n:'秋天', e:'地獄的養女', fac:'heaven', p:250000, r:7},
+  chou:   {n:'丑男', e:'水母王', fac:'blue', p:300000, r:8},
+  tiandao:{n:'天道', e:'大白鯊', fac:'lion', p:980000, r:8},
+  dark:   {n:'黑暗', e:'修羅', fac:'none', p:550000, r:8},
+  shounan:{n:'白首男', e:'海虎長子', fac:'heaven', p:960000, r:8},
+  hell:   {n:'地獄', e:'天國之主', fac:'heaven', p:990000, r:9},
+  lanmeng:{n:'藍夢', e:'藍夢組織首領', fac:'blue', p:960000, r:3},
+  orca:   {n:'奧加', e:'殺人鯨', fac:'blue', p:990000, r:9},
+  tiger:  {n:'白軍浪', e:'海虎', fac:'tiger', p:1000000, r:10},
+  jinan:  {n:'白次男', e:'雄獅會霸主', fac:'lion', p:970000, r:10},
+  // ── 「無敵大賤人」模式：來自武神時代的亂入強者（數值為遊戲設定，最後的白武男超過玩家的百萬匹上限）──
+  w_wind: {n:'風族領袖', e:'亂入的', fac:'wushen', p:300000, r:7},
+  w_wuliang:{n:'無量島主', e:'亂入的', fac:'wushen', p:450000, r:8},
+  w_tiger:{n:'海虎武神', e:'亂入的', fac:'wushen', p:600000, r:8},
+  w_earth:{n:'大地帝皇', e:'亂入的', fac:'wushen', p:720000, r:9},
+  w_fire: {n:'火夏武神', e:'亂入的', fac:'wushen', p:850000, r:9},
+  w_emp:  {n:'帝者戰神', e:'亂入的', fac:'wushen', p:920000, r:10},
+  w_wunan:{n:'白武男', e:'無敵大賤人', fac:'wushen', p:1050000, r:10},
+};
+const FAC = {
+  blue:  {n:'藍夢公司', d:'財力與強者都冠絕世界的組織，奧加坐鎮。'},
+  heaven:{n:'天國', d:'地獄統治的國度，崇尚地位與榮耀。'},
+  lion:  {n:'雄獅會', d:'天道、雄獅與白次男創立的新勢力。'},
+  tiger: {n:'海虎一方', d:'不屬任何組織，與海虎及其同伴並肩。'},
+  solo:  {n:'孤身一人', d:'只有你自己。全世界都是敵人。'},   // 「憑一人之力，打倒整個世界」專用
+};
+const TECH = {
+  roar:   {n:'怒獅吼', m:1.5, by:'leo'},
+  kill:   {n:'天武殺道', m:1.75, by:'tiandao'},
+  hellg:  {n:'地獄戰神', m:1.7, by:'hell'},
+  huangji:{n:'皇極驚世', m:1.9, by:'lanmeng'},
+  bomb:   {n:'海虎爆破拳', m:1.6, m2:2.1, by:'tiger'},
+  shura:  {n:'修羅道', m:1.85, by:'dark', cost:6},
+};
+const TIERS = [[250000,'破星境界','身體可以自我修復，休養效果加倍'],[500000,'反重力','能浮上高空、離開地面作戰'],[750000,'原子分裂','能重組物質'],[990000,'終極境界','力量的盡頭'],[1000000,'自毀境界','力量到了盡頭。戰鬥中每回合有三成機會面臨自毀的抉擇']];
+const STN = {body:'體魄', mind:'精神', wit:'智識', bond:'人緣', money:'財富', health:'健康'};
+const WAR_DAYS = 30;
+// ── 亂鬥設定 ──
+const CONT = {asia:'亞洲', europe:'歐洲', africa:'非洲', namerica:'北美洲', samerica:'南美洲', oceania:'大洋洲', antarctica:'南極洲'};
+const HOME = {blue:'namerica', heaven:'europe', lion:'oceania', tiger:'asia', wushen:'antarctica', none:'africa', solo:'asia'};   // 各陣營的出發地（遊戲設定）
+const PACT_DAYS = 5, MOON_P = 990000;
+const GROW = ['shounan', 'jinan', 'dark'];   // 亂鬥中只有這三人的力量會成長（修行、打贏都會），其他 NPC 維持開局數值
+const npcGrow = (id, g) => { if (!GROW.includes(id)) return; const n = S.npc[id]; n.p = Math.min(Math.max(MAX_P, CH[id].p), Math.round(n.p + g)); };
+const FAC_N = f => f === 'wushen' ? '神秘七大強者' : f === 'none' ? '無陣營' : FAC[f] ? FAC[f].n : f;
+const MAX_P = 1000000;   // 力量上限：100 萬匹
+const PATH_CAP = 680000; // 首男道：得到心臟之前最多 68 萬匹
+const capOf = () => S.origin === 'shounan' && !S.heart ? PATH_CAP : MAX_P;
+// 同陣營的心臟：各陣營由誰交出心臟
+const HEART = {blue:'orca', heaven:'hell', lion:'tiandao', tiger:'tiger'};
+
+/* ===== 工具 ===== */
+const rnd = (a,b) => a + Math.random()*(b-a);
+const ch = p => Math.random() < p;
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const clamp = (v,a=0,b=100) => Math.max(a, Math.min(b, v));
+const fmtP = p => p >= 10000 ? (Math.round(p/1000)/10).toString() + '萬匹' : Math.round(p) + '匹';
+let S = null;
+// 「慢慢來」：成長期每回合只過三個月（一季），每季的成長量是一般模式一回合的二分之一
+const SEASON = ['春', '夏', '秋', '冬'];
+const isSlow = () => !!(S && S.flags && S.flags.slow);
+const K = () => isSlow() ? .5 : 1;
+const ageLabel = () => isSlow() ? `${S.age}歲${SEASON[S.q || 0]}` : `${S.age}歲`;
+const log = (t, big) => { S.log.unshift({a: S.phase==='war'||S.phase==='battle' ? `第${S.day}天` : ageLabel(), t, big: !!big}); if (S.log.length > 200) S.log.length = 200; };
+function add(o) {
+  const out = [];
+  for (const k in o) {
+    if (k === 'ba' || k === 'shou') { S.lean[k] += o[k]; continue; }
+    if (k === 'power') { gainPower(o[k]); continue; }
+    if (k === 'realm') { S.realm = Math.min(10, S.realm + o[k]); continue; }
+    if (!(k in S.st)) continue;
+    const before = S.st[k]; S.st[k] = clamp(S.st[k] + o[k]);
+    const d = Math.round(S.st[k] - before);
+    if (d) out.push(`${STN[k]} ${d > 0 ? '+' : ''}${d}`);
+  }
+  return out.length ? `（${out.join('，')}）` : '';
+}
+function gainPower(g) {
+  if (S.awake < 2) { S.volt += g / 20; return; }
+  const before = S.power; S.power = Math.min(capOf(), Math.max(S.power, Math.round(S.power + g)));
+  if (before < capOf() && S.power >= capOf() && capOf() === PATH_CAP) log('力量停在六十八萬匹，再怎麼修練都推不上去。這就是首男道的鎖。', true);
+  for (const [v, n, d] of TIERS) if (before < v && S.power >= v) { log(`突破「${n}」：${d}。`, true); S.marks.push(n); }
+  if (before < 250000 && S.power >= 250000 && !S.custom) S.createPending = 1;
+  if (before < 500000 && S.power >= 500000 && !S.title) S.titlePending = 1;
+}
+const eff = (p, r) => p * (1 + r * 0.07);
+// ── 流量：招式消耗的 MP ──
+// 上限 = 體魄 × 1.5 + 精神 × 1.2（兩項都 100 時為 270）；敵人上限 = 60 + 完全境界 × 10
+// 低於上限三成時力量暫時下降，流量 0 時只剩六成；完全境界每級減少 4% 消耗（10 級時只要六成）
+const FLOW_LOW_R = .3;
+const COST = {tech:15, custom:12, limit:25, fleet:15, naka:10, regen:30};
+const REGEN_HEAL = 25, E_SPECIAL = 25;
+// 細胞重組隨完全境界變強：回血 25 + 境界 × 2.5（10 級時 50）；那一回合受到的傷害減少 境界 × 5%（10 級時減半）
+const regenHeal = r => Math.round(REGEN_HEAL + r * 2.5);
+const regenGuard = r => Math.max(.5, 1 - r * .05);
+const flowMax = () => Math.max(1, Math.round(S.st.body * 1.5 + S.st.mind * 1.2));
+const flowOf = () => Math.min(flowMax(), S.flow == null ? flowMax() : S.flow);
+const ratioFactor = (f, m) => f >= m * FLOW_LOW_R ? 1 : +(0.6 + 0.4 * f / (m * FLOW_LOW_R)).toFixed(2);
+const flowFactor = () => ratioFactor(flowOf(), flowMax());
+const realmCut = r => Math.max(.6, 1 - r * .04);
+const costOf = k => COST[k] ? Math.ceil(COST[k] * realmCut(S.realm)) : 0;
+const effP = () => Math.round(S.power * flowFactor());
+const addFlow = n => { S.flow = Math.max(0, Math.min(flowMax(), flowOf() + n)); };
+const eFlowMax = r => 60 + r * 10;
+const eCost = (c, r) => Math.ceil(c * realmCut(r));
+const eFactor = b => ratioFactor(b.fl, b.flm);
+// 彩蛋「霸者天神」：名字是「巨鯊」且開啟「憑一人之力，打倒整個世界」。每打倒一人：造成傷害 +10%，受到傷害 −5%（最多減到三成）
+const isBashen = () => !!(S && S.flags && S.flags.bashen);
+const bsDeal = () => isBashen() ? 1 + .1 * (S.kills || 0) : 1;
+const bsTake = () => isBashen() ? Math.max(.3, 1 - .05 * (S.kills || 0)) : 1;
+const isKaguya = () => !!(S && S.flags && S.flags.kaguya);
+const mentorMul = () => S.mentor ? 1.3 : 1;
+const techOf = () => S.tech ? TECH[S.tech] : null;
+const techMul = () => { const t = techOf(); if (!t) return 1; return t.m2 && S.power >= 990000 ? t.m2 : t.m; };
+// 自創招式：威力 = 1.3 + 所選數值 × 0.006（數值 100 時 ×1.9），會隨數值成長
+const CUSTOM_ST = ['body', 'mind', 'wit', 'bond', 'money'];
+const customMul = () => S.custom ? +(1.3 + S.st[S.custom.st] * .006).toFixed(2) : 1;
+const bestMul = () => Math.max(techMul(), customMul());
+const allyBonus = () => 1 + S.allies.length * 0.05;
+const lean = () => S.lean.ba > S.lean.shou ? '霸念' : '守護';
+
+/* ===== 開局 ===== */
+const HARD_LADDER = ['w_wind', 'w_wuliang', 'w_tiger', 'w_earth', 'w_fire', 'w_emp', 'w_wunan'];
+function newLife(name, origin, opt) {
+  const O = ORIGINS[origin];
+  S = {
+    phase:'life', step:'train', name: name || '無名', origin, age:8,
+    st: Object.assign({health:90}, O.st), talent: +(rnd(.8, 1.4) + (O.talent||0)).toFixed(2),
+    flow:null, awake:0, volt:0, power:0, realm:0, lean:{ba:0, shou:0}, mentor:null, tech:null, marks:[], seen:{},
+    fac:null, day:0, ladder:[], li:0, allies:[], intel:{}, ev:null, res:'', battle:null, ending:null, flags:{}, log:[],
+  };
+  log(`${S.name}在${O.n}出生。${O.d}天賦 ${S.talent}。`, true);
+  if (opt && opt.solo) { S.flags.solo = 1; S.marks.push('一人之力'); }
+  if (opt && opt.solo && S.name === '巨鯊') { S.flags.bashen = 1; S.kills = 0; S.marks.push('霸者天神'); log('你獲得了狀態「霸者天神」。每打倒一個人，你的拳頭就更重一分，身體也更硬一分。', true); }
+  if (opt && opt.slow) { S.flags.slow = 1; S.q = 0; S.marks.push('慢慢來'); }
+  if (opt && opt.hard) { S.flags.hard = 1; S.marks.push('無敵大賤人模式'); log('天空裂開了一道縫。遙遠的未來，有人正看著這個時代，笑得很賤。', true); }
+  if (S.name === '蓬萊山輝夜') { S.flags.kaguya = 1; S.marks.push('蓬萊人'); log('你出生那晚月亮特別圓。家裡的老人說，你喝過一種不會死的藥——當然沒人信。', true); }
+  if (S.name === '甲魚') { S.flags.admiral = 1; S.fleet = {}; log('不知道為什麼，你總覺得自己應該是個提督。家附近的海邊多了一座沒人用的船塢。', true); }
+  if (O.path) {
+    S.awake = 2; S.power = 500000; S.marks.push('首男道', '磁場轉動', '破星境界', '反重力');
+    S.createPending = 1; S.titlePending = 1;
+    log('你一出生，產房的燈全部爆掉。五十萬匹的磁場在嬰兒身上轉動。', true);
+  }
+}
+
+/* ===== 人生期：每年一次修練方向 + 一個事件 ===== */
+// ── 彩蛋：名字是「甲魚」時，成長期可以建造艦娘。艦娘在戰鬥中視為夥伴（每艘每場一次）──
+const SHIPS = {
+  naka:   {n:'那珂', p:30000, line:'艦隊偶像那珂登場！今天也要閃閃發亮～'},
+  hibiki: {n:'響', p:80000, line:'……響，到了。'},
+  danyang:{n:'丹陽', p:100000, line:'丹陽報到，請多指教。'},
+  kongou: {n:'金剛', p:200000, line:'金剛來了！提督，要好好看著我喔！'},
+  kaga:   {n:'加賀', p:250000, line:'加賀。……就這樣。'},
+  yamato: {n:'大和', p:600000, line:'大和型一番艦，大和，出擊！'},
+};
+// 建造：那珂機率最高；大型建造的稀有艦機率較高、那珂較少
+const BUILD = {
+  small: {t:'建造', rate:[['naka',.79],['hibiki',.05],['danyang',.05],['kongou',.05],['kaga',.05],['yamato',.01]]},
+  large: {t:'大型建造', rate:[['naka',.60],['hibiki',.09],['danyang',.09],['kongou',.09],['kaga',.09],['yamato',.04]]},
+};
+const NAKA_N = 6;   // 擁有六艘以上那珂時，習得「無盡那珂出來！」
+const isAdmiral = () => !!(S && S.flags && S.flags.admiral);
+const fullFleet = () => !!S.fleet && Object.keys(SHIPS).every(k => S.fleet[k] > 0);   // 六種艦娘全員到齊
+const FLEET_MUL = 2.2;
+const nakaMul = () => +(1.2 + .1 * ((S.fleet && S.fleet.naka) || 0)).toFixed(2);
+function build(kind) {
+  const B = BUILD[kind]; S.fleet = S.fleet || {};
+  if (S.st.money < 10) return '資材不夠，船塢一片安靜。';
+  S.st.money = clamp(S.st.money - 10);
+  let r = Math.random(), id = B.rate[0][0];
+  for (const [k, w] of B.rate) { if ((r -= w) < 0) { id = k; break; } }
+  S.fleet[id] = (S.fleet[id] || 0) + 1;
+  const sh = SHIPS[id], dup = S.fleet[id] > 1 ? `（第 ${S.fleet[id]} 艘）` : '';
+  let t = `${B.t}完成：「${sh.line}」獲得${sh.n}${dup}。（財富 −10）`;
+  if (id === 'naka' && S.fleet.naka === NAKA_N) { t += `\n六艘那珂一起向你敬禮。你習得了招式「無盡那珂出來！」`; S.marks.push('無盡那珂出來！'); }
+  if (id === 'yamato' && S.fleet.yamato === 1) t += '\n船塢的燈閃了三下。你中大獎了。';
+  if (S.fleet[id] === 1 && fullFleet()) { t += '\n六種艦娘全員到齊，在碼頭上排成一列。你習得了招式「無盡艦隊出來！」'; S.marks.push('無盡艦隊出來！'); }
+  return t;
+}
+
+const TRAIN = [
+  {k:'body', t:'苦練體魄', d:'力量成長最快，但傷身', f:() => { const k = K(), g = add({body:+rnd(3,6)*k, health:-3*k}); return powerYear(1.4*k) + g; }},
+  {k:'mind', t:'靜坐冥想', d:'提升精神與完全境界', f:() => { const k = K(), g = add({mind:+rnd(3,6)*k, health:+2*k, realm:.6*k}); return powerYear(1.0*k) + g; }},
+  {k:'wit',  t:'讀書求學', d:'智識提升，力量成長較慢', f:() => { const k = K(), g = add({wit:+rnd(4,7)*k}); return powerYear(.6*k) + g; }},
+  {k:'money',t:'打工賺錢', d:'累積財富', f:() => { const k = K(), g = add({money:+rnd(6,10)*k, body:+1*k}); return powerYear(.5*k) + g; }},
+  {k:'bond', t:'結交朋友', d:'人緣提升，日後容易招攬同伴', f:() => { const k = K(), g = add({bond:+rnd(4,8)*k}); return powerYear(.5*k) + g; }},
+];
+function powerYear(m) {
+  if (!S.awake) return '';
+  const g = S.talent * (8000 + S.st.body * 300 + S.st.mind * 240) * m * mentorMul();
+  gainPower(g);
+  if (S.awake === 1 && S.volt >= 1500 && S.age >= 13) {
+    S.awake = 2; S.power = Math.round(5000 + S.volt * 2);
+    log(`體內的電流開始旋轉成磁場。你踏入「磁場轉動」的領域：${fmtP(S.power)}。`, true);
+    S.marks.push('磁場轉動');
+  }
+  return S.awake === 2 ? `力量成長至 ${fmtP(S.power)}。` : `電流推動增強至 ${Math.round(S.volt)} 伏特。`;
+}
+function tryAwaken() {
+  if (S.awake || S.age < 10) return;
+  const p = ORIGINS[S.origin].aw + S.st.mind / 300 + (S.flags.storm ? .25 : 0) + (S.age >= 16 ? .15 : 0);
+  if (ch(p * K())) {
+    S.awake = 1; S.volt = 200 + S.talent * 150;
+    log('指尖第一次迸出藍白色的電光。你覺醒了「電流推動」。', true);
+    S.marks.push('電流推動');
+  }
+}
+
+const EV = [
+  {id:'drown', w:1, c:()=>S.age<=14, t:'海邊有個孩子被浪捲走，岸上的人只會尖叫。',
+    ch:[{t:'跳下海救人', f:()=> ch(.3+S.st.body/150) ? '你把孩子拖回岸邊，全身發抖，但心裡很踏實。'+add({body:3,shou:2,bond:3}) : '浪太大了，你們兩個都被漁船撈起。你嗆進太多海水，肺痛了好幾個月。'+add({health:-18,body:-2,shou:2})},
+        {t:'跑去找大人幫忙', f:()=>'你帶著救生圈和漁夫回來，孩子得救了。'+add({wit:2,bond:2})}]},
+  {id:'bully', w:1.2, c:()=>S.age<=15, t:'幾個高年級生把你堵在後巷，要你交出零用錢。',
+    ch:[{t:'揮拳反擊', f:()=> ch(.35+S.st.body/120) ? '你打倒了帶頭的那個。從此沒人敢惹你。'+add({body:3,ba:2}) : '你被揍得鼻青臉腫，零用錢也被搶光了。你記住了每一張臉。'+add({health:-20,money:-5,ba:2})},
+        {t:'忍下來', f:()=>'你把錢交出去，回家後在鏡子前坐了很久。'+add({mind:3,shou:1,money:-3})}]},
+  {id:'wallet', w:1, t:'你在路邊撿到一個裝滿現金的錢包。',
+    ch:[{t:'交給警察', f:()=>'失主是個老伯，硬要請你吃了一頓飯。'+add({shou:2,bond:4})},
+        {t:'留下來', f:()=>'沒人知道。只有你自己知道。'+add({money:15,ba:1})}]},
+  {id:'storm', w:.9, c:()=>!S.awake&&S.age>=10, t:'雷雨夜，閃電一道接一道打在海面上。你覺得那些光好像在叫你。',
+    ch:[{t:'走到雨中去', f:()=>{ S.flags.storm=1; return '你站在雨裡直到天亮。皮膚一直刺痛，像有什麼在血管裡醒來。'+add({health:-6,mind:3}); }},
+        {t:'關窗睡覺', f:()=>'你把被子拉過頭。夢裡全是藍色的光。'+add({mind:1})}]},
+  {id:'fightclub', w:1, c:()=>S.age>=14, t:'地下拳場在招人，打一場的錢抵得上打工一個月。',
+    ch:[{t:'上台', f:()=> ch(.3+S.st.body/100+(S.awake?.2:0)) ? '你贏了，觀眾把鈔票丟上擂台。'+add({money:12,body:3,health:-4,ba:1}) : '你撐了三個回合就倒下，被抬下擂台。獎金沒拿到，還倒貼了醫藥費。'+add({money:-5,health:-22})},
+        {t:'在台下看', f:()=>'你記下了每一個拳手的習慣。'+add({wit:2,realm:.2})}]},
+  {id:'betray', w:.9, c:()=>S.age>=12, t:'你最信任的朋友把你的秘密賣給了別人。',
+    ch:[{t:'讓他付出代價', f:()=>'你當眾讓他下不了台。之後再也沒人敢對你說謊，也沒人敢對你說真話。'+add({ba:3,bond:-6})},
+        {t:'原諒他', f:()=>'他哭著道歉。你們沒有回到從前，但也沒有變成仇人。'+add({shou:3,bond:3,mind:2})}]},
+  {id:'flyer', w:1, c:()=>S.age>=15&&!S.flags.blueInvite, t:'街上有人派藍夢公司的招募傳單：「尋找有特殊體質的年輕人」。',
+    ch:[{t:'去面試', f:()=>{ S.flags.blueInvite=1; return '面試官盯著你的手看了很久，在表格上打了個勾。'+add({wit:2,ba:1}); }},
+        {t:'撕掉傳單', f:()=>'聽說那家公司做的事，你不想沾上。'+add({shou:1})}]},
+  {id:'book', w:.8, t:'舊書攤上有本沒有封面的筆記，寫滿了關於細胞高速摩擦生電的推論。',
+    ch:[{t:'買下來熬夜讀', f:()=>'讀到天亮，你好像懂了一點自己身體裡的東西。'+add({wit:4,mind:2,money:-3,realm:.3})},
+        {t:'不感興趣', f:()=>'你把它放回書堆。'+add({})}]},
+  {id:'sick', w:.8, t:'你發了一場高燒，整整一個星期起不了床。',
+    ch:[{t:'硬撐著照常修練', f:()=>'燒退之後，你發現身體比以前更耐打了。'+add({health:-12,body:3})},
+        {t:'乖乖休養', f:()=>'家人輪流照顧你。'+add({health:6,money:-4,bond:2})}]},
+  {id:'love', w:.8, c:()=>S.age>=15&&!S.flags.love, t:'你喜歡上一個人。對方好像也常常偷看你。',
+    ch:[{t:'鼓起勇氣告白', f:()=>{ S.flags.love=1; return ch(.4+S.st.bond/150) ? '對方紅著臉點頭。從此你多了一個想保護的人。'+add({bond:5,shou:3}) : '對方說只把你當朋友，隔天全班都知道了。你一個人在海邊坐到半夜。'+add({mind:-4,bond:-3}); }},
+        {t:'先專心修行', f:()=>'變強比較重要。你這樣告訴自己。'+add({mind:3,ba:1})}]},
+  {id:'news', w:.9, c:()=>S.age>=12, t:'新聞說太平洋上空出現兩道光柱相撞，附近的島嶼全部停電。大家說那是強者在決鬥。',
+    ch:[{t:'總有一天我也要站在那裡', f:()=>'你把剪報貼在床頭。'+add({ba:2,mind:1})},
+        {t:'那種力量太可怕了', f:()=>'你想到如果有人用那種力量傷害普通人……'+add({shou:2,mind:1})}]},
+  {id:'wage', w:.8, c:()=>S.age>=14, t:'老闆拖欠了你三個月的工錢，還說你再吵就叫人教訓你。',
+    ch:[{t:'把錢討回來', f:()=>'你一拳打穿了他桌上的玻璃。錢當場就到手了。'+add({money:10,ba:2})},
+        {t:'算了', f:()=>'你換了一份工作。'+add({mind:1,money:-2})}]},
+  {id:'oldman', w:.7, c:()=>S.awake>=1, t:'公園裡一個下棋的老人看出你身上帶電，說：「力量不是越大越好，是要用得剛好。」',
+    ch:[{t:'向他請教', f:()=>'他教你怎麼只用一成的力量把棋子推過整個棋盤。'+add({realm:.8,mind:2})},
+        {t:'不理他', f:()=>'老人笑笑，繼續下他的棋。'+add({})}]},
+  // 次男道：以精神判定（成功率 = 精神 / 120）。成功 → 力量直接升到 97 萬匹；失敗 → 回到未覺醒、健康 −80，死了是特殊結局
+  {id:'cinan', w:.7, c:()=>S.age>=15, t:'你聽說了一個傳說：有人曾在亞馬遜叢林深處的山洞裡，獨自與成堆的榴槤和爆破鉗苦鬥，出來時已經是世界頂尖的強者。這條路被稱作「次男道」。',
+    ch:[{t:'遵照傳說，走進山洞', f:()=>{
+          S.seen.cinan = 1;
+          if (ch(Math.min(.95, S.st.mind / 120))) {
+            S.awake = 2; S.volt = Math.max(S.volt, 1500);
+            const target = Math.min(capOf(), 970000);
+            if (S.power < target) gainPower(target - S.power);
+            if (!S.marks.includes('次男道')) S.marks.push('次男道');
+            log(`走過次男道，力量升到 ${fmtP(S.power)}。`, true);
+            return `你在黑暗裡被榴槤的刺扎了幾千次，被爆破鉗夾得骨頭作響，但你的心一次也沒有動搖。走出山洞時，磁場在你身邊捲成了風暴。${S.power < 970000 ? '（首男道的鎖讓你停在六十八萬匹）' : ''}`;
+          }
+          S.awake = 0; S.volt = 0; S.power = 0;
+          S.st.health = clamp(S.st.health - 80);
+          if (S.st.health <= 0) { S.flags.durian = 1; return '你的意志先崩潰了。榴槤和爆破鉗沒有停下來。'; }
+          log('次男道失敗，磁場力量全部散去。', true);
+          return '你撐不下去，倉皇逃出山洞。全身是傷，體內的電流和磁場全都散了，又變回一個普通人。（健康 −80，力量歸零）';
+        }},
+        {t:'那只是傳說', f:()=>'你把這個故事當成笑話聽聽就算了。'+add({mind:1})}]},
+  {id:'friend', w:.8, t:'鄰居的小孩被人勒索，跑來找你幫忙。',
+    ch:[{t:'替他出頭', f:()=>'你找上那群人，事情解決了。小孩每天都跑來找你玩。'+add({bond:4,shou:2,body:1})},
+        {t:'叫他自己想辦法', f:()=>'小孩低著頭走了。'+add({ba:1})}]},
+  // —— 拜師事件（各一次）——
+  {id:'m_leo', w:3, mentor:'leo', tech:'roar', c:()=>!S.mentor&&S.awake>=1&&S.lean.shou>=S.lean.ba&&S.age>=13, t:'碼頭上，一個頭髮像獅鬃的男人看你練拳看了一下午，最後說：「拳頭太硬，心太軟。要不要跟我學？」他自稱雷文。',
+    ch:[{t:'拜雷文為師', f:()=>mentorIn('leo','roar','雷文教你把怒氣化成聲音和拳勁，一口氣吼出去。')},
+        {t:'婉拒', f:()=>'他聳聳肩，說海邊的風很適合練拳，然後走了。'+add({})}]},
+  {id:'m_tiandao', w:3, mentor:'tiandao', tech:'kill', c:()=>!S.mentor&&S.awake>=1&&S.lean.ba>=2&&S.age>=14, t:'一個眼下有兩道白色戰紋的男人在雨中等你。他是天道。「我的殺道要用絕情絕義去推動。你捨得下嗎？」',
+    ch:[{t:'捨得', f:()=>mentorIn('tiandao','kill','你斷了很多來往。天武殺道的第一式「斷生道」在你手上成形。')+add({bond:-15,ba:2})},
+        {t:'捨不得', f:()=>'天道沉默了一會兒。「那你會比我幸福。」'+add({shou:2})}]},
+  {id:'m_hell', w:3, mentor:'hell', tech:'hellg', c:()=>!S.mentor&&S.awake>=1&&(S.origin==='ny'||S.origin==='heaven'||S.st.money<15)&&S.age>=13, t:'一個男人用一道電流把街頭老大鋼顎耍得團團轉，然後轉頭對你笑：「小子，你也會這招吧？跟我回天國。」',
+    ch:[{t:'跟地獄走', f:()=>mentorIn('hell','hellg','地獄教你地獄戰神，也教你：地位與榮耀是打出來的。')+add({ba:2})},
+        {t:'留下來', f:()=>'「可惜。」他說完就消失在閃光裡。'+add({})}]},
+  {id:'m_lanmeng', w:3, mentor:'lanmeng', tech:'huangji', c:()=>!S.mentor&&S.awake>=1&&(S.origin==='orphan'||S.flags.blueInvite)&&S.lean.ba>=3&&S.age>=14, t:'藍夢組織的首領親自來看你。他說世界需要先毀滅一次才能重生，而你可以是新世界的一部分。',
+    ch:[{t:'接受他的傳授', f:()=>mentorIn('lanmeng','huangji','你學會了只有極少數人掌握的「皇極驚世」。')+add({ba:3})},
+        {t:'拒絕', f:()=>'藍夢只是笑了笑。你知道他不會忘記這件事。'+add({shou:2})}]},
+  {id:'m_tiger', w:3, mentor:'tiger', tech:'bomb', c:()=>!S.mentor&&S.awake>=1&&(S.origin==='harbor'||S.origin==='japan')&&S.lean.shou>=3&&S.age>=14, t:'深夜的海邊，一個男人從海裡走上岸，身上還帶著鯊魚的血。他是白軍浪，人稱海虎。「你的力量是用來保護誰的？」',
+    ch:[{t:'保護身邊的人', f:()=>mentorIn('tiger','bomb','海虎教你「海虎爆破拳」。他說這一拳要到百萬匹才算完整。')+add({shou:2})},
+        {t:'我只想變強', f:()=>'他看了你一眼，轉身走回海裡。'+add({ba:1})}]},
+  {id:'m_dark', w:3, mentor:'dark', tech:'shura', c:()=>!S.mentor&&S.awake>=1&&S.lean.ba>=6&&S.age>=15, t:'影之國的使者遞給你一張黑色的卡片。「黑暗大人看中了你的恨。」',
+    ch:[{t:'去影之國', f:()=>mentorIn('dark','shura','黑暗傳你修羅道。每用一次，身體都像被撕開。')+add({ba:3,health:-10})},
+        {t:'丟掉卡片', f:()=>'卡片在你手裡自己燒成了灰。'+add({shou:1})}]},
+];
+function mentorIn(m, t, txt) {
+  S.mentor = m; S.tech = t; S.marks.push(CH[m].n + '的弟子');
+  log(`拜${CH[m].n}為師，習得「${TECH[t].n}」。`, true);
+  return txt;
+}
+function pickEvent() {
+  const L = EV.filter(e => !S.seen[e.id] && (!e.c || e.c()));
+  if (!L.length) return null;
+  const tot = L.reduce((s, e) => s + e.w, 0);
+  let r = Math.random() * tot;
+  return L.find(e => (r -= e.w) < 0) || L[L.length - 1];
+}
+
+/* ===== 對外的操作 ===== */
+const G = {
+  get S() { return S; }, set S(v) { S = v; },
+  isBashen: () => isBashen(), bsDeal: () => bsDeal(), bsTake: () => bsTake(), COST, FLOW_LOW_R, REGEN_HEAL, costOf, flowMax: () => flowMax(), eFactor, flowOf: () => flowOf(), flowFactor: () => flowFactor(), effP: () => effP(), isKaguya: () => isKaguya(), SHIPS, BUILD, NAKA_N, fullFleet: () => fullFleet(), isAdmiral, nakaMul, CONT, HOME, MOON_P, PACT_DAYS, FAC_N, SEASON, isSlow: () => isSlow(), HARD_LADDER, ORIGINS, CH, FAC, TECH, TIERS, STN, WAR_DAYS, TRAIN, CUSTOM_ST, PATH_CAP, HEART, capOf: () => capOf(), fmtP, eff, techOf, techMul, customMul, lean,
+  createTech(name, st) {
+    if (!CUSTOM_ST.includes(st)) return;
+    name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 12) || `${S.name}之拳`;
+    S.custom = {n: name, st}; S.createPending = 0; S.marks.push('自創：' + name);
+    S.res = `你把突破破星時的感覺刻進身體，創出了自己的招式「${name}」。它的威力會隨${STN[st]}成長，目前 ×${customMul()}。`;
+    log(S.res, true);
+  },
+  setTitle(t) {
+    t = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 10) || '無名的強者';
+    S.title = t; S.titlePending = 0;
+    S.res = `從今天起，人們稱你為「${t}」。`; log(S.res, true);
+  },
+  heartDonor() {
+    if (!S.fac) return null;
+    const d = HEART[S.fac];
+    if (!S.npc || G.alive(d)) return d;
+    const alt = Object.keys(S.npc).filter(id => S.npc[id].alive && CH[id].fac === S.fac).sort((a, b) => S.npc[b].p - S.npc[a].p);
+    return alt[0] || null;   // 原本的人已退場，就由同陣營最強的人交出心臟
+  },
+  checkHeart() {
+    if (S.origin === 'shounan' && !S.heart && !S.heartPending && S.fac && S.phase === 'war' && S.st.bond >= 100 && G.heartDonor()) S.heartPending = 1;
+  },
+  takeHeart() {
+    const d = G.heartDonor(); if (!d) return;
+    S.heart = d; S.heartPending = 0; S.power = MAX_P;
+    S.allies = S.allies.filter(a => a !== d); S.flags['no_' + d] = 1;
+    if (S.npc && S.npc[d]) { S.npc[d].alive = false; S.npc[d].with = false; }
+    S.marks.push(CH[d].n + '的心臟');
+    S.res = `${CH[d].e}${CH[d].n}把自己的心臟交給了你。「你身邊的人都相信你，那我也相信。」\n胸口的鎖碎了。力量一口氣衝上一百萬匹。`;
+    log(`得到${CH[d].n}的心臟，力量變為 100 萬匹。`, true);
+  },
+  newLife,
+  // 人生期
+  build(kind) {
+    if (!isAdmiral() || !BUILD[kind] || S.st.money < 10) return;
+    S.res = build(kind); log(S.res, /大和|無盡/.test(S.res));
+    G.afterTurn();
+  },
+  // 每回合結束：回復、事件（慢慢來模式每季三成機會遇到事件）
+  afterTurn() {
+    S.st.health = clamp(S.st.health + 3 * K()); S.flow = flowMax();
+    const e = (!isSlow() || ch(.3)) ? pickEvent() : null;
+    if (e) { S.ev = e.id; S.step = 'event'; } else G.nextYear();
+  },
+  train(i) {
+    const T = TRAIN[i]; S.res = T.f(); log(`${T.t}：${S.res}`);
+    tryAwaken();
+    G.afterTurn();
+  },
+  event() { return EV.find(e => e.id === S.ev); },
+  choose(i) {
+    const e = G.event(); S.seen[e.id] = 1;
+    const r = e.ch[i].f(); S.res = r; log(`${e.ch[i].t}：${r}`);
+    S.ev = null; G.nextYear();
+  },
+  nextYear() {
+    S.step = 'train';
+    if (isSlow()) { S.q = (S.q || 0) + 1; if (S.q < 4) { if (S.st.health <= 0) return G.end(S.flags.durian ? 'durian' : 'sick'); return; } S.q = 0; }
+    S.age++;
+    if (S.st.health <= 0) return G.end(S.flags.durian ? 'durian' : 'sick');
+    if (S.age > 20) {
+      if (S.awake < 2) return G.end('mundane');
+      S.phase = 'faction';
+      if (S.flags.solo) { G.join('solo'); return; }
+      log(`成年了。世界被藍夢組織、天國與雄獅會三分，強者之戰即將開始。`, true);
+    }
+  },
+  facOptions() {
+    const o = [];
+    if (S.origin === 'orphan' || S.flags.blueInvite || S.lean.ba >= 3 || S.mentor === 'lanmeng') o.push('blue');
+    if (S.origin === 'heaven' || S.mentor === 'hell' || S.mentor === 'dark' || S.st.money < 20) o.push('heaven');
+    if (S.lean.shou >= 2 || S.mentor === 'leo' || S.mentor === 'tiandao') o.push('lion');
+    o.push('tiger');
+    return [...new Set(o)];
+  },
+  join(f) {
+    S.fac = f; S.phase = 'war'; S.day = 1;
+    G.initBrawl();
+    if (S.flags.hard) log('強者之戰才剛開始，神秘的七大強者就從南極洲的冰層下亂入了。', true);
+    if (S.flags.solo) log('你沒有加入任何陣營。藍夢公司、天國、雄獅會、海虎一方' + (S.flags.hard ? '、七大強者' : '') + '與黑暗簽下永久同盟——目標只有一個：你。', true);
+    else log(`加入${FAC[f].n}。`, true);
+    log(`亂鬥開始：${Object.keys(S.npc).length} 名強者散落在世界七大洲，你從${CONT[S.loc]}出發。`, true);
+    S.res = '';
+    G.checkHeart();
+  },
+  // ── 亂鬥：七大洲、NPC 自主行動、陣營暫時結盟 ──
+  initBrawl() {
+    const ids = Object.keys(CH).filter(k => FAC[CH[k].fac] || (S.flags.hard && CH[k].fac === 'wushen') || (CH[k].fac === 'none' && k !== 'gang'));
+    S.npc = {};
+    for (const id of ids) {
+      const c = CH[id], home = HOME[c.fac] || 'asia';
+      S.npc[id] = {loc: ch(.35) ? pick(Object.keys(CONT)) : home, hp: 100, flm: eFlowMax(c.r), fl: eFlowMax(c.r), p: c.p, r: c.r, alive: true, with: S.allies.includes(id)};
+    }
+    S.loc = HOME[S.fac] || 'asia'; S.pacts = []; S.scoutDay = 0; S.fought = {};
+  },
+  pacted(a, b) { return (S.pacts || []).some(x => ((x.a === a && x.b === b) || (x.a === b && x.b === a)) && x.until >= S.day); },
+  hostile(fa, fb) { if (S.flags && S.flags.solo) return (fa === 'solo') !== (fb === 'solo');   // 一人對抗世界：其他陣營全部永久同盟
+    if (fa === 'none' || fb === 'none') return true; return fa !== fb && !G.pacted(fa, fb); },   // 無陣營的人對所有人都是敵人
+  alive(id) { const n = S.npc && S.npc[id]; return !!(n && n.alive); },
+  here(loc) { return Object.keys(S.npc).filter(id => S.npc[id].alive && !S.npc[id].with && S.npc[id].loc === loc); },
+  visible(loc) { return loc === S.loc || S.scoutDay === S.day; },
+  odds(id) {
+    const n = S.npc[id], C = CH[id];
+    const r = eff(effP(), S.realm) * bestMul() * allyBonus() * (S.intel[id] ? 1.1 : 1) / (eff(n.p, n.r) * ratioFactor(n.fl, n.flm) * (0.5 + n.hp / 200));
+    return r >= 1.45 ? '穩勝' : r >= 1.3 ? '有望' : r >= 1.15 ? '勉強' : '渺茫';
+  },
+  recruitPool() { return G.here(S.loc).filter(k => CH[k].fac === S.fac && !S.allies.includes(k) && k !== S.mentor && !S.flags['no_' + k]); },
+  pactTargets() { if (S.flags.solo) return [];
+    return G._pactTargets(); },
+  _pactTargets() { return Object.keys(FAC).concat(S.flags.hard ? ['wushen'] : []).filter(f => f !== S.fac && Object.keys(S.npc).some(id => S.npc[id].alive && CH[id].fac === f)); },
+  act(k) {
+    let r = '';
+    if (k.startsWith('move:')) {
+      const to = k.slice(5); if (!CONT[to] || to === S.loc) return;
+      S.loc = to; addFlow(5);
+      for (const a of S.allies) if (S.npc[a]) S.npc[a].loc = to;
+      r = `你移動到${CONT[to]}。`;
+    } else if (k.startsWith('fight:')) {
+      const id = k.slice(6), n = S.npc[id];
+      if (!n || !n.alive || n.loc !== S.loc || !G.hostile(S.fac, CH[id].fac)) return;
+      return G.startBattle(id, false, 'npc');
+    } else if (k === 'train') {
+      const g = S.talent * (10000 + S.st.body * 300 + S.st.mind * 250) * mentorMul();
+      gainPower(g); S.realm = Math.min(10, S.realm + .15); S.st.health = clamp(S.st.health - 1); addFlow(10);
+      r = `修行一整天，力量升到 ${fmtP(S.power)}。（流量 +10）`;
+    } else if (k === 'meditate') {
+      S.realm = Math.min(10, S.realm + .4); S.st.health = clamp(S.st.health + 4); addFlow(35);
+      r = `閉關冥想，完全境界升到 ${S.realm.toFixed(1)}。（流量 +35）`;
+    } else if (k === 'scout') {
+      S.scoutDay = S.day; S.st.money = clamp(S.st.money - 3); addFlow(15);
+      for (const id of G.here(S.loc)) S.intel[id] = 1;
+      r = '你派出情報網，今天看得到所有強者在哪一洲，也摸清了身邊每個人的底細。';
+    } else if (k === 'rest') {
+      const h = S.power >= 250000 ? 40 : 25; S.st.health = clamp(S.st.health + h); addFlow(40);
+      r = `休養一天，健康恢復 ${h}${S.power >= 250000 ? '（破星境界的自我修復）' : ''}，流量 +40。`;
+    } else if (k.startsWith('recruit:')) {
+      const c = k.slice(8);
+      if (!G.recruitPool().includes(c) || S.allies.length >= 2) return;
+      const p = .15 + S.st.bond / 200 + (S.lean.shou > S.lean.ba ? .08 : 0) + (S.power > S.npc[c].p * .6 ? .15 : 0);
+      if (ch(p)) { S.allies.push(c); S.npc[c].with = true; r = `${CH[c].e}${CH[c].n}答應與你並肩作戰，之後會跟著你移動。` + add({bond:5}); log(r, true); }
+      else { S.flags['no_' + c] = 1; r = `${CH[c].n}看了你一眼：「等你配得上的時候再來。」` + add({bond:1}); }
+      addFlow(15);
+    } else if (k.startsWith('pact:')) {
+      const f = k.slice(5);
+      if (!G.pactTargets().includes(f) || G.pacted(S.fac, f) || (S.flags['nopact_' + f] || 0) >= S.day) return;
+      const p = .2 + S.st.bond / 250 + (S.lean.shou > S.lean.ba ? .1 : 0);
+      if (ch(p)) { const until = S.day + PACT_DAYS - 1; S.pacts.push({a:S.fac, b:f, until}); r = `${FAC_N(S.fac)}與${FAC_N(f)}暫時結盟，到第 ${until} 天為止互不攻擊。`; log(r, true); }
+      else { S.flags['nopact_' + f] = S.day + 2; r = `${FAC_N(f)}拒絕了結盟。三天內別再開口了。`; }
+    } else return;
+    log(r); S.res = r;
+    G.npcPhase();
+  },
+  // NPC 一天的行動：重傷或流量不足就休養，身邊有敵人就找人打，否則移動或修行
+  npcPhase() {
+    const ids = Object.keys(S.npc).filter(id => S.npc[id].alive && !S.npc[id].with);
+    const hunters = [];
+    for (const id of ids) {
+      const n = S.npc[id], fac = CH[id].fac;
+      if (n.hp < 45 || n.fl < n.flm * .35) { n.hp = Math.min(100, n.hp + (n.p >= 250000 ? 40 : 25)); n.fl = Math.min(n.flm, n.fl + 40); continue; }
+      const foesHere = ids.some(o => o !== id && S.npc[o].alive && S.npc[o].loc === n.loc && G.hostile(fac, CH[o].fac)) || (S.loc === n.loc && G.hostile(fac, S.fac));
+      if (foesHere && ch(.35)) { hunters.push(id); continue; }
+      if (fac === 'wushen' && G.hostile(fac, S.fac) && ch(.35)) { n.loc = S.loc; continue; }   // 七大強者會主動追著玩家亂入
+      if (ch(.5)) {
+        const w = Object.keys(CONT).map(c => [c, 1 + 2 * ids.filter(o => S.npc[o].loc === c && G.hostile(fac, CH[o].fac)).length + (c === S.loc && G.hostile(fac, S.fac) ? 2 : 0)]);
+        let t = Math.random() * w.reduce((s, x) => s + x[1], 0);
+        n.loc = (w.find(x => (t -= x[1]) < 0) || w[0])[0];
+      } else { npcGrow(id, n.p * .012); n.fl = Math.min(n.flm, n.fl + 10); }
+    }
+    const done = {};
+    for (const id of hunters.sort(() => Math.random() - .5)) {
+      const n = S.npc[id];
+      if (!n.alive || done[id]) continue;
+      const opts = ids.filter(o => o !== id && !done[o] && S.npc[o].alive && S.npc[o].loc === n.loc && G.hostile(CH[id].fac, CH[o].fac));
+      const meOk = S.loc === n.loc && G.hostile(CH[id].fac, S.fac) && !S.pendingBy && S.phase === 'war';
+      if (meOk && (!opts.length || CH[id].fac === 'wushen' || ch(1 / (opts.length + 1)))) { S.pendingBy = id; done[id] = 1; continue; }
+      if (!opts.length) continue;
+      const o = pick(opts); done[id] = done[o] = 1;
+      G.npcFight(id, o);
+    }
+    if (S.pendingBy) {
+      const id = S.pendingBy; S.pendingBy = null;
+      log(`${CH[id].e}${CH[id].n}在${CONT[S.loc]}找上了你。`, true);
+      return G.startBattle(id, true, 'end');
+    }
+    G.endOfDay();
+  },
+  npcFight(a, b) {
+    const A = S.npc[a], B = S.npc[b];
+    const hit = (x, y, m) => Math.min(45, 18 * Math.pow(eff(x.p, x.r) * ratioFactor(x.fl, x.flm) * m / (eff(y.p, y.r) * ratioFactor(y.fl, y.flm)), .75) * rnd(.85, 1.15));
+    const move = x => {
+      const sc = eCost(E_SPECIAL, x.r), rc = eCost(COST.regen, x.r);
+      if (x.hp < 35 && x.fl >= rc && ch(.2)) { x.fl -= rc; return 'regen'; }
+      if (x.fl >= sc && ch(x.fl > x.flm * .6 ? .3 : .2)) { x.fl -= sc; return 1.3; }
+      return 1;
+    };
+    for (let r = 0; r < 3 && A.hp > 0 && B.hp > 0; r++) {   // NPC 之間一次只打三回合，常常兩敗俱傷各自撤退
+      const ma = move(A), mb = move(B);
+      const ta = ma === 'regen' ? 0 : hit(A, B, ma), tb = mb === 'regen' ? 0 : hit(B, A, mb);
+      B.hp = Math.max(0, B.hp - ta * (mb === 'regen' ? regenGuard(B.r) : 1)); A.hp = Math.max(0, A.hp - tb * (ma === 'regen' ? regenGuard(A.r) : 1));
+      if (ma === 'regen') A.hp = Math.min(100, A.hp + regenHeal(A.r));
+      if (mb === 'regen') B.hp = Math.min(100, B.hp + regenHeal(B.r));
+    }
+    const where = CONT[A.loc], na = CH[a].n, nb = CH[b].n;
+    if (A.hp <= 0 || B.hp <= 0) {
+      const [w, l] = A.hp > 0 ? [a, b] : [b, a];
+      S.npc[l].alive = false; npcGrow(w, S.npc[l].p * .05);
+      log(`【戰報】${CH[w].n}在${where}擊敗了${CH[l].n}，${CH[l].n}退出亂鬥。`, true);
+    } else log(`【戰報】${na}與${nb}在${where}交手，雙方都帶傷撤退。`);
+  },
+  endOfDay() {
+    S.pacts = (S.pacts || []).filter(x => x.until >= S.day + 1);
+    // 其他陣營之間也會暫時結盟
+    const others = G.pactTargets();
+    if (others.length >= 2 && ch(.08)) {
+      const a = pick(others), b = pick(others.filter(x => x !== a));
+      if (!G.pacted(a, b)) { const until = S.day + Math.floor(rnd(3, 7)); S.pacts.push({a, b, until}); log(`【戰報】${FAC_N(a)}與${FAC_N(b)}暫時結盟，到第 ${until} 天。`, true); }
+    }
+    G.dayEvent();
+    G.checkHeart();
+    if (!Object.keys(S.npc).some(id => S.npc[id].alive && CH[id].fac !== S.fac)) return G.end('win');
+    S.day++;
+    if (S.day > WAR_DAYS) G.moonStart();
+  },
+  dayEvent() {
+    if (!ch(.2)) return;
+    const r = Math.random();
+    let t;
+    if (r < .35) t = '老朋友帶著湯來看你。' + add({bond:3, health:5});
+    else if (r < .65) t = '夜裡你忽然想通了一個發力的關竅。' + add({realm:.5});
+    else if (r < .85 && S.st.money >= 10) t = '你在黑市買到一盒據說是用深海生物煉成的補品。' + add({money:-10, health:20});
+    else t = '遠方傳來爆炸聲，強者之間的戰鬥越來越頻繁。' + add({mind:1});
+    log(t); S.res = (S.res ? S.res + '\n' : '') + t;
+  },
+  // ── 第三十天：99 萬匹以上的人上月球決鬥，其餘視同失敗 ──
+  moonStart() {
+    S.day = WAR_DAYS;
+    const q = Object.keys(S.npc).filter(id => S.npc[id].alive && CH[id].fac !== S.fac && S.npc[id].p >= MOON_P).sort((a, b) => S.npc[a].p - S.npc[b].p);
+    const out = Object.keys(S.npc).filter(id => S.npc[id].alive && S.npc[id].p < MOON_P).length;
+    log(`第三十天結束。力量超過 99 萬匹的強者全部被拉上月球決鬥，其餘 ${out} 人視同落敗。`, true);
+    if (S.power < MOON_P) return G.end('moonfail');
+    S.phase = 'moon'; S.moonQ = q; S.moonI = 0;
+    S.st.health = clamp(S.st.health + 30); addFlow(60);
+    if (!q.length) return G.end('moonwin');
+    S.res = `月球上站著 ${q.length} 名對手：${q.map(id => CH[id].n).join('、')}。`;
+    log(S.res, true);
+  },
+  moonFoe() { return S.moonQ ? S.moonQ[S.moonI] : null; },
+  moonFight() { const id = G.moonFoe(); if (id) G.startBattle(id, false, 'moon'); },
+  // 戰鬥
+  startBattle(id, ambush, after) {
+    const c = CH[id], n = S.npc[id];
+    S.phase = 'battle';
+    S.battle = {id, ambush: !!ambush, after: after || 'npc', n: c.n, e: c.e, p: n.p, r: n.r, hp: n.hp, me: 50 + S.st.health / 2, fl: n.fl, flm: n.flm, round: 0, used: {}, log: [`${c.e}${c.n}出現在你面前。`]};
+    G.rollSd();
+  },
+  // 力量達 100 萬匹時，每回合三成機會出現「自毀境界」選項（只在該回合有效）
+  rollSd() {
+    const b = S.battle; b.sd = S.power >= MAX_P && ch(.3);
+    if (b.sd) b.log.unshift('體內的磁場開始失控，細胞在尖叫——自毀境界就在眼前。');
+  },
+  fightOptions() {
+    const b = S.battle, o = [{k:'atk', t:'強攻', d:'正面硬碰'}, {k:'def', t:'防守反擊', d:'承受減半，伺機回擊'}];
+    const t = techOf(); if (t) o.push({k:'tech', t:t.n, d:`威力 ×${techMul()}，自身 −${t.cost || 3}`, hot:1});
+    if (isKaguya() && !b.used.eirin) o.unshift({k:'eirin', t:'師父救我呀！', d:'每場一次 · 師父出手：擋下這回合、恢復 40、流量 +40 並反擊', hot:1});
+    if (S.custom) o.push({k:'custom', t:S.custom.n, d:`自創招式 · 威力 ×${customMul()}（依${STN[S.custom.st]}），自身 −4`, hot:1});
+    o.push({k:'limit', t:'解放極限', d:'威力 ×2.3，自身 −8', hot:1});
+    o.push({k:'regen', t:'細胞重組', d:`恢復 ${regenHeal(S.realm)}，這回合受傷 −${Math.round((1 - regenGuard(S.realm)) * 100)}%，不攻擊`});
+    if (b.sd) o.unshift({k:'sd', t:'踏入自毀境界', d:'九成機會當場身亡，一成機會一擊定勝負', hot:1});
+    for (const a of S.allies) if (!b.used[a]) o.push({k:'ally:' + a, t:`呼喚${CH[a].n}助戰`, d:'每場一次'});
+    if (S.fleet) {
+      if (fullFleet()) o.push({k:'fleet', t:'無盡艦隊出來！', d:`那珂、響、丹陽、金剛、加賀、大和一齊開砲 · 威力 ×${FLEET_MUL}，自身 −2`, hot:1});
+      if ((S.fleet.naka || 0) >= NAKA_N) o.push({k:'naka', t:'無盡那珂出來！', d:`${S.fleet.naka} 艘那珂一擁而上 · 威力 ×${nakaMul()}，自身 −2`, hot:1});
+      for (const id in SHIPS) if (S.fleet[id] && !b.used['ship_' + id]) o.push({k:'ship:' + id, t:`${SHIPS[id].n}，支援！`, d:`艦娘夥伴${S.fleet[id] > 1 ? ` ×${S.fleet[id]}` : ''} · 每場一次`});
+    }
+    if (b.after !== 'moon') o.push({k:'flee', t:'撤退', d:'離開這場戰鬥，對手的傷勢會保留'});
+    for (const x of o) if (COST[x.k]) { const c = costOf(x.k); x.d += ` · 流量 −${c}`; if (flowOf() < c) { x.dis = 1; x.d += '（不足）'; } }
+    return o;
+  },
+  fightRound(k) {
+    const b = S.battle; b.round++;
+    if (k === 'flee') { b.log.unshift('你借著電光遁走了。'); return G.endBattle(false, true); }
+    if (k === 'sd') {
+      if (!b.sd) return;
+      if (ch(.9)) {
+        if (isKaguya()) { b.log.unshift('百萬匹的力量從體內炸開……然後你又從灰燼裡站了起來。蓬萊人是死不了的。'); log(`與${b.n}一戰中自爆，又復活了。`, true); b.me = 0; return G.endBattle(false); }
+        b.log.unshift('你踏進了自毀境界。百萬匹的力量從體內炸開。'); log(`與${b.n}一戰中踏入自毀境界，身體承受不住。`, true); return G.end('selfdestruct');
+      }
+      b.hp = 0; b.log.unshift(`你踏進自毀境界並活了下來。那一擊之後，${b.n}再也沒有站起來。`);
+      if (!S.marks.includes('跨越自毀境界')) S.marks.push('跨越自毀境界');
+      log(`在與${b.n}的戰鬥中跨越了自毀境界。`, true);
+      return G.endBattle(true);
+    }
+    if (COST[k]) { const c = costOf(k); if (flowOf() < c) { b.round--; return; } addFlow(-c); }
+    if (b.fl == null) { b.flm = eFlowMax(b.r); b.fl = b.flm; }   // 舊存檔進行中的戰鬥
+    if (k === 'eirin') {
+      if (!isKaguya() || b.used.eirin) { b.round--; return; }
+      b.used.eirin = 1;
+      b.me = Math.min(100, b.me + 40); addFlow(40);
+      const hit = Math.min(45, 18 * 1.2 * Math.pow(eff(effP(), S.realm) / eff(b.p, b.r), .75) * rnd(.85, 1.15));
+      b.hp = Math.max(0, b.hp - hit);
+      b.log.unshift(`第${b.round}回合：「師父救我呀！」一支箭從月亮的方向射來，擋下了${b.n}的攻擊。你恢復 40，流量 +40，順勢反擊造成 ${Math.round(hit)}。`);
+      if (b.hp <= 0) return G.endBattle(true);
+      G.rollSd(); return;
+    }
+    if (k === 'atk' || k === 'def' || k.startsWith('ally:') || k.startsWith('ship:')) addFlow(k === 'def' ? 8 : 4);   // 不用招式的回合慢慢回流量
+    let pm = 1, selfDmg = 0, def = false, allyHit = 0, heal = 0;
+    if (k === 'def') def = true;
+    else if (k === 'regen') { heal = regenHeal(S.realm); pm = 0; }
+    else if (k === 'tech') { pm = techMul(); selfDmg = techOf().cost || 3; }
+    else if (k === 'custom') { pm = customMul(); selfDmg = 4; }
+    else if (k === 'limit') {
+      pm = 2.3; selfDmg = 8;
+    } else if (k === 'fleet') {
+      pm = FLEET_MUL; selfDmg = 2;
+    } else if (k === 'naka') {
+      pm = nakaMul(); selfDmg = 2;
+    } else if (k.startsWith('ship:')) {
+      const id = k.slice(5), sh = SHIPS[id]; b.used['ship_' + id] = 1;
+      const n = Math.min(3, S.fleet[id] || 1);   // 同一種艦娘越多，支援越猛（最多算三艘）
+      allyHit = Math.min(40, 14 * Math.sqrt(n) * Math.pow(eff(sh.p, 3) / eff(b.p, b.r), .75) * rnd(.85, 1.15));
+      pm = .6;
+    } else if (k.startsWith('ally:')) {
+      const a = k.slice(5); b.used[a] = 1;
+      const ap = S.npc && S.npc[a] ? S.npc[a].p : CH[a].p;
+      allyHit = Math.min(40, 18 * Math.pow(eff(ap, CH[a].r) / eff(b.p, b.r), .75) * rnd(.85, 1.15));
+      pm = .6;
+    }
+    // 敵人行動：殺招要流量，血少時可能用細胞重組
+    // 流量越多越常出殺招（兩成～三成）；普通攻擊不回流量，只有防守時回一點
+    const eSpChance = b.fl > b.flm * .6 ? .3 : .2;
+    let em = ch(eSpChance) ? 1.3 : pick([1, 1, 1, 'def']);
+    const eRegenC = eCost(COST.regen, b.r), eSpC = eCost(E_SPECIAL, b.r);
+    if (b.hp < 35 && b.hp < b.me && b.fl >= eRegenC && ch(.2)) em = 'regen';   // 血比你少又低於 35 時，兩成機會回血
+    if (em === 1.3 && b.fl < eSpC) em = 1;
+    if (em === 'regen') b.fl -= eRegenC; else if (em === 1.3) b.fl -= eSpC; else if (em === 'def') b.fl = Math.min(b.flm, b.fl + 6);
+    const eDef = em === 'def', eRegen = em === 'regen';
+    const mine = eff(effP(), S.realm) * pm * allyBonus() * (S.intel[b.id] ? 1.1 : 1);
+    const theirs = eff(b.p, b.r) * eFactor(b) * (eDef || eRegen ? 1 : em);
+    let toE = 18 * Math.pow(mine / theirs, .75) * rnd(.85, 1.15);
+    let toP = 18 * Math.pow(theirs / mine, .75) * rnd(.85, 1.15);
+    if (def) { toP *= .45; toE *= .5; }
+    if (eDef) { toE *= .45; toP *= .5; }
+    if (k === 'regen') toE = 0;
+    if (eRegen) toP = 0;
+    toE = (Math.min(45, toE) + allyHit) * bsDeal(); toP = Math.min(45, toP) * bsTake() + selfDmg;
+    if (k === 'regen') toP *= regenGuard(S.realm);   // 細胞重組那回合的減傷（在傷害上限之後計算）
+    if (eRegen) toE *= regenGuard(b.r);
+    b.hp = Math.max(0, b.hp - toE); b.me = Math.max(0, b.me - toP);
+    if (heal) b.me = Math.min(100, b.me + heal);
+    if (eRegen) b.hp = Math.min(100, b.hp + regenHeal(b.r));
+    const myT = {atk:'你全力強攻', def:'你架起防禦', tech:`你使出「${techOf() ? techOf().n : ''}」`, custom:`你使出自創的「${S.custom ? S.custom.n : ''}」`, limit:'你解放了極限', regen:`你用細胞重組修復身體（+${regenHeal(S.realm)}）`, fleet:'你大喊「無盡艦隊出來！」，整支艦隊從海平線上一字排開', naka:`你大喊「無盡那珂出來！」，${S.fleet ? S.fleet.naka : 0} 艘那珂從四面八方衝出`}[k] || (k.startsWith('ship:') ? `${SHIPS[k.slice(5)].n}從海上開砲支援` : `${CH[k.slice(5)] ? CH[k.slice(5)].n : '同伴'}從旁殺出`);
+    const enT = eRegen ? `${b.n}用細胞重組回復（+${regenHeal(b.r)}）` : eDef ? `${b.n}採取守勢` : em > 1 ? `${b.n}使出殺招` : `${b.n}反擊`;
+    b.log.unshift(`第${b.round}回合：${myT}，${enT}。造成 ${Math.round(toE)}，承受 ${Math.round(toP)}。`);
+    if (b.hp <= 0) return G.endBattle(true);
+    if (b.me <= 0) return G.endBattle(false);
+    if (b.round >= 10) { b.log.unshift('雙方都打不下去了，各自退開。'); return G.endBattle(false, true); }
+    G.rollSd();
+  },
+  endBattle(win, draw) {
+    const b = S.battle; S.st.health = clamp(Math.round(S.st.health - (50 + S.st.health / 2 - b.me)));
+    const n = S.npc && S.npc[b.id];
+    if (n) { n.hp = Math.max(0, Math.round(b.hp)); n.fl = Math.max(0, Math.round(b.fl)); }   // 對手的血量與流量不會回滿
+    let r;
+    if (win) {
+      const gain = b.p * .1; gainPower(gain); S.realm = Math.min(10, S.realm + .2);
+      if (n) n.alive = false;
+      if (isBashen()) { S.kills = (S.kills || 0) + 1; log(`霸者天神：已打倒 ${S.kills} 人。造成傷害 +${Math.round((bsDeal() - 1) * 100)}%，受到傷害 −${Math.round((1 - bsTake()) * 100)}%。`, true); }
+      r = `你擊敗了${b.n}，${b.n}退出亂鬥！力量 +${fmtP(gain)}。`; log(r, true);
+      if (b.p >= 500000 && !S.marks.includes('擊敗' + b.n)) S.marks.push('擊敗' + b.n);
+    } else if (draw) {
+      r = `你與${b.n}各自退開，雙方的傷都還在。`; log(r);
+    } else {
+      if (b.after === 'moon') { S.res = `你在月球上倒在${b.n}的拳下。`; return G.end(isKaguya() ? 'moonlose' : 'moondead'); }
+      if (!isKaguya() && ch(b.ambush ? .15 : .3)) { S.res = `你倒在${b.n}的拳下。`; return G.end('dead'); }
+      S.st.health = 5;
+      r = isKaguya() ? `你被${b.n}打倒了。過了一晚，傷口自己合上——蓬萊人不會死。` : `你被${b.n}打成重傷，被人救了回來。`; log(r);
+    }
+    S.res = r; S.battle.done = 1; G.checkHeart();
+    if (b.after === 'moon') {
+      S.phase = 'moon';
+      if (win) S.moonI++;
+      if (S.moonI >= S.moonQ.length) return G.end('moonwin');
+      S.st.health = clamp(S.st.health + 20); addFlow(30);
+      S.res += `\n喘口氣（健康 +20，流量 +30）。下一位：${CH[G.moonFoe()].n}。`;
+      return;
+    }
+    S.phase = 'war';
+    if (b.after === 'npc') return G.npcPhase();
+    G.endOfDay();
+  },
+  // 結局
+  end(kind) {
+    const fc = S.fac ? FAC[S.fac].n : '';
+    const T = {
+      win: S.lean.ba > S.lean.shou
+        ? ['霸者', `其他陣營全部倒下，${fc}是亂鬥中最後站著的勢力。你站上世界頂點，再也沒有人敢直視你的眼睛——包括你自己。`]
+        : ['守護者', `其他陣營全部倒下，${fc}撐到了最後。戰爭結束的那天，你回到出生的地方，把拳頭放進口袋裡。世界終於可以休息了。`],
+      moonwin: ['月之霸者', '你在月球上擊倒了每一個百萬匹強者。地球升起的時候，只有你還站著。'],
+      moonfail: ['止步地球', `第三十天結束時，你只有 ${fmtP(S.power)}，沒能達到 99 萬匹。你站在地上，看著月亮上一道又一道的光。`],
+      moonlose: ['月下敗者', '你在月球上被打倒了。蓬萊人死不了，你在月面躺了很久，看著地球慢慢轉。'],
+      moondead: ['月面戰死', '你倒在月球的塵土上。這裡沒有風，你的足跡會一直留在那裡。'],
+      dead: ['戰死', `你在強者之戰的第 ${S.day} 天倒下。有人記得你的名字，有人不記得。`],
+      selfdestruct: ['自毀', '百萬匹的力量從體內炸開，夜空亮了一瞬。那是你最強的一刻，也是最後一刻。'],
+      timeout: ['未竟之路', '強者之戰結束了，你沒能走到最後。往後的日子，你一直在想那一戰。'],
+      mundane: ['平凡人生', '你始終沒能讓磁場轉動起來。後來你成了家，偶爾在新聞裡看見那些光柱，會停下來看很久。'],
+      sick: ['早逝', '身體沒能撐過這一年。'],
+      durian: ['葬身次男道', '亞馬遜的山洞裡多了一具骸骨，身邊堆滿了榴槤殼和斷掉的爆破鉗。後來的人經過洞口，都會放下一顆榴槤。'],
+    }[kind];
+    if (S.title && /win|dead|selfdestruct|moon/.test(kind)) T[1] = `「${S.title}」${S.name}——` + T[1];
+    S.ending = {kind, title: T[0], text: T[1], power: S.power, age: S.age};
+    S.phase = 'end';
+    log(`結局「${T[0]}」：${T[1]}`, true);
+  },
+};
+if (typeof module !== 'undefined') module.exports = G; else window.G = G;
+}
+</script>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HK = 'seatiger.history';
+const hist = () => { try { return JSON.parse(localStorage.getItem(HK) || '[]'); } catch (e) { return []; } };
+const S = () => G.S;
+let nameDraft = '', techDraft = '', titleDraft = '', hardDraft = false, slowDraft = false, soloDraft = false;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function save() { try { localStorage.setItem('seatiger.save', JSON.stringify(G.S)); } catch (e) {} }
+
+function status() {
+  const s = S();
+  if (!s) { $('status').innerHTML = '<div class="who"><h2>尚未出生</h2><span>選擇出身，開始一段人生</span></div>'; return; }
+  const max = 1000000, w = Math.min(100, s.power / max * 100);
+  const tier = [...G.TIERS].reverse().find(t => s.power >= t[0]);
+  const pwText = s.awake === 2 ? G.fmtP(s.power) : s.awake === 1 ? Math.round(s.volt) + ' 伏特' : '未覺醒';
+  const season = s.flags && s.flags.slow ? ' · ' + G.SEASON[s.q || 0] : '';
+  const when = s.phase === 'moon' || (s.phase === 'battle' && s.battle && s.battle.after === 'moon') ? '月球決鬥' : s.phase === 'war' || s.phase === 'battle' ? `亂鬥 第 ${s.day}/${G.WAR_DAYS} 天 · ${G.CONT[s.loc] || ''}` : `${s.age} 歲${season}`;
+  $('status').innerHTML = `
+    <div class="who"><h2>${s.title ? `<small style="display:block;font-size:14px;color:var(--tiger)">「${esc(s.title)}」</small>` : ''}${esc(s.name)}</h2><span>${G.ORIGINS[s.origin].n} · ${when}${s.fac ? ' · ' + G.FAC[s.fac].n : ''}</span><button class="rs" style="margin-left:auto">重新投胎</button></div>
+    <div class="pw">${pwText}</div>
+    ${s.awake === 2 && G.flowFactor() < 1 ? `<div class="tier" style="color:var(--red)">流量不足：力量暫時降為 ${G.fmtP(G.effP())}</div>` : ''}
+    <div class="tier">${s.awake === 2 ? (tier ? tier[1] : '磁場轉動') : s.awake === 1 ? '電流推動' : ''}${s.awake ? ` · 完全境界 ${s.realm.toFixed(1)}/10` : ''}</div>
+    <div class="meter" aria-label="力量量表"><i style="width:${s.awake === 2 ? w : 0}%"></i>${G.TIERS.map(t => `<b style="left:${t[0] / max * 100}%"></b>`).join('')}</div>
+    <div class="mlab"><span>0</span><span>25萬</span><span>50萬</span><span>75萬</span><span>100萬</span></div>
+    ${fbar('流量 ' + Math.round(G.flowOf()) + '/' + G.flowMax(), G.flowOf(), G.flowMax())}
+    <div class="stats">${Object.keys(G.STN).map(k => `<div class="stat"><small>${G.STN[k]}</small><strong style="${k === 'health' && s.st.health < 25 ? 'color:var(--red)' : ''}">${Math.round(s.st[k])}</strong></div>`).join('')}</div>
+    <div class="tags">
+      <span class="tag ${s.lean.ba > s.lean.shou ? 'on' : ''}">霸念 ${s.lean.ba}</span>
+      <span class="tag ${s.lean.shou >= s.lean.ba ? 'on' : ''}">守護 ${s.lean.shou}</span>
+      ${s.tech ? `<span class="tag on">絕招：${G.TECH[s.tech].n}</span>` : ''}
+      ${s.origin === 'shounan' && !s.heart ? `<span class="tag">首男道上限 ${G.fmtP(G.PATH_CAP)} · 人緣 100 時解鎖</span>` : ''}
+      ${s.flags && s.flags.bashen ? `<span class="tag on">霸者天神 · 打倒 ${s.kills || 0} 人</span>` : ''}
+      ${s.custom ? `<span class="tag on">自創：${esc(s.custom.n)}（${G.STN[s.custom.st]}）</span>` : ''}
+      ${s.allies.map(a => `<span class="tag">同伴：${G.CH[a].n}</span>`).join('')}
+      ${s.fleet ? Object.keys(G.SHIPS).filter(k => s.fleet[k]).map(k => `<span class="tag on">艦娘：${G.SHIPS[k].n}${s.fleet[k] > 1 ? ' ×' + s.fleet[k] : ''}</span>`).join('') : ''}
+      ${s.marks.map(m => `<span class="tag">${esc(m)}</span>`).join('')}
+    </div>`;
+}
+
+const fbar = (label, v, m) => { const pct = Math.max(0, Math.min(100, v / m * 100)), low = v < m * G.FLOW_LOW_R; return `<div class="flow"><span>${label}</span><div class="fbar"><i style="width:${pct}%;${low ? 'background:var(--red)' : ''}"></i><b style="left:${G.FLOW_LOW_R * 100}%"></b></div></div>`; };
+const btn = (k, t, d, hot, dis) => `<button class="ch${hot ? ' hot' : ''}" data-k="${esc(k)}"${dis ? ' disabled' : ''}><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</button>`;
+const res = () => S() && S().res ? `<div class="res">${esc(S().res)}</div>` : '';
+
+function card() {
+  const s = S(), c = $('card');
+  if (!s) {
+    c.innerHTML = `<h3>投胎</h3><div class="body">在磁場強者輩出的年代出生。八歲到二十歲修練、覺醒、拜師，突破破星時還能自創招式，二十歲踏入強者之戰。</div>
+      <div class="field"><label for="nm">名字</label><input id="nm" maxlength="12" placeholder="無名" autocomplete="off" value="${esc(nameDraft)}"></div>
+      <label class="sw"><input type="checkbox" id="hard"${hardDraft ? ' checked' : ''}><span><b>無敵大賤人</b><small>開啟後，強者之戰會有神秘的七大強者亂入。極難。</small></span></label>
+      <label class="sw"><input type="checkbox" id="solo"${soloDraft ? ' checked' : ''}><span><b>憑一人之力，打倒整個世界</b><small>開啟後，進入強者之戰時你自成一個陣營，其他所有陣營永久同盟，一起對付你。不能拉攏同伴，也不能結盟。</small></span></label>
+      <label class="sw slow"><input type="checkbox" id="slow"${slowDraft ? ' checked' : ''}><span><b>慢慢來</b><small>開啟後，成長期每回合只過三個月（春夏秋冬），每季的成長是一般模式的二分之一，可以更細地安排修練。</small></span></label>
+      <div class="body">點一個出身，就從那裡開始這一生：</div>
+      <div class="choices">${Object.entries(G.ORIGINS).map(([k, o]) => btn('o:' + k, o.n, o.d)).join('')}</div>
+      <div class="choices">${btn('o:' + pick(Object.keys(G.ORIGINS)), '隨機出身', '交給命運', 1)}</div>`;
+    return;
+  }
+  if (s.heartPending && s.phase === 'war') {
+    const d = G.CH[G.heartDonor()];
+    c.innerHTML = `<h3>同陣營的心臟</h3>${res()}
+      <div class="body" style="margin-top:12px">你的人緣到了頂點。那天夜裡，${d.e}${d.n}來找你，手按在自己的胸口上。\n「首男道的鎖，只有別人的心才打得開。拿去吧。」</div>
+      <div class="choices">${btn('heart', '接下這顆心臟', '力量直接變為 100 萬匹', 1)}</div>`;
+    return;
+  }
+  if (s.titlePending && !s.createPending && (s.phase === 'life' || s.phase === 'war')) {
+    c.innerHTML = `<h3>五十萬匹：你的稱號</h3>${res()}
+      <div class="body" style="margin-top:12px">力量超過五十萬匹之後，你的名字開始在強者之間流傳。人們會怎麼稱呼你？</div>
+      <div class="field"><label for="tt">稱號（最多 10 字）</label><input id="tt" maxlength="10" placeholder="例如：怒海之虎" autocomplete="off" value="${esc(titleDraft)}"></div>
+      <div class="choices">${btn('title', '就這麼叫我', '留空會變成「無名的強者」', 1)}</div>`;
+    return;
+  }
+  if (s.createPending && (s.phase === 'life' || s.phase === 'war')) {
+    c.innerHTML = `<h3>破星：創造自己的招式</h3>${res()}
+      <div class="body" style="margin-top:12px">力量突破 25 萬匹的那一刻，你感覺到體內的磁場有了自己的形狀。把它變成只屬於你的一招吧。</div>
+      <div class="field"><label for="tn">招式名稱（最多 12 字）</label><input id="tn" maxlength="12" placeholder="${esc(s.name)}之拳" autocomplete="off" value="${esc(techDraft)}"></div>
+      <div class="body">這一招的威力要建立在哪一項上？數值越高越強（數值 100 時威力 ×1.9），之後也會跟著數值成長。</div>
+      <div class="choices">${G.CUSTOM_ST.map(k => btn('c:' + k, G.STN[k] + '（目前 ' + Math.round(s.st[k]) + '）', ({body:'以肉體硬撼', mind:'以意志駕馭磁場', wit:'以計算找出破綻', bond:'以羈絆借來力量', money:'以重金打造的裝備'})[k])).join('')}</div>`;
+    return;
+  }
+  if (s.phase === 'life' && s.step === 'train') {
+    c.innerHTML = `<h3>${s.age} 歲${s.flags.slow ? '・' + G.SEASON[s.q || 0] + '：這一季怎麼過？' : '：今年怎麼過？'}</h3>${res()}<div class="choices">${G.TRAIN.map((t, i) => btn('t:' + i, t.t, t.d)).join('')}${G.isAdmiral() ? Object.entries(G.BUILD).map(([k, B]) => btn('build:' + k, B.t, (s.st.money >= 10 ? '財富 −10 · ' : '財富不足 10 · ') + (k === 'small' ? '那珂出現率較高' : '稀有艦出現率較高'), 1, s.st.money < 10)).join('') : ''}</div>`;
+  } else if (s.phase === 'life' && s.step === 'event') {
+    const e = G.event();
+    c.innerHTML = `<h3>${s.age} 歲${s.flags.slow ? '・' + G.SEASON[s.q || 0] : ''}</h3>${res()}<div class="body" style="margin-top:12px">${esc(e.t)}</div><div class="choices">${e.ch.map((x, i) => btn('e:' + i, x.t, '', !!e.mentor && i === 0)).join('')}</div>`;
+  } else if (s.phase === 'faction') {
+    const o = G.facOptions();
+    c.innerHTML = `<h3>選擇陣營</h3>${res()}<div class="body" style="margin-top:12px">有人向你遞出邀請。你要站在哪一邊？</div><div class="choices">${o.map(f => btn('f:' + f, G.FAC[f].n, G.FAC[f].d)).join('')}</div>`;
+  } else if (s.phase === 'war') {
+    const here = G.here(s.loc), mini = (v, m, cls) => `<span class="mb ${cls || ''}"><i style="width:${Math.max(0, Math.min(100, v / m * 100))}%"></i></span>`;
+    const rel = id => { const f = G.CH[id].fac; return f === s.fac ? ['同陣營', 'ok'] : G.pacted(s.fac, f) ? ['結盟中', 'ok'] : ['敵對', 'bad']; };
+    const map = Object.entries(G.CONT).map(([k, nm]) => {
+      const ids = G.here(k), vis = G.visible(k), foes = ids.filter(id => G.hostile(s.fac, G.CH[id].fac)).length;
+      return `<button class="ct${k === s.loc ? ' me' : ''}" data-k="a:move:${k}"${k === s.loc ? ' disabled' : ''}>
+        <b>${nm}${k === s.loc ? '（你在這裡）' : ''}</b><small>${ids.length} 人${foes ? ` · 敵 ${foes}` : ''}</small>
+        ${vis && ids.length ? `<em>${ids.map(id => esc(G.CH[id].n)).join('、')}</em>` : ''}</button>`;
+    }).join('');
+    const people = here.length ? here.map(id => {
+      const n = s.npc[id], C = G.CH[id], [rt, rc] = rel(id), canFight = G.hostile(s.fac, C.fac);
+      const canRecruit = G.recruitPool().includes(id) && s.allies.length < 2;
+      return `<div class="pp"><div><b>${esc(C.e)}${esc(C.n)}</b> <span class="rt ${rc}">${G.FAC_N(C.fac)} · ${rt}</span>
+        <div class="pb">血 ${mini(n.hp, 100, 'h')} 流量 ${mini(n.fl, n.flm)}${s.intel[id] ? ` · ${G.fmtP(n.p)} · 勝算 ${G.odds(id)}` : ''}</div></div>
+        ${canFight ? btn('a:fight:' + id, '挑戰', G.isKaguya() ? '輸了也不會死' : '輸了三成機會戰死', 1) : canRecruit ? btn('a:recruit:' + id, '拉攏', '最多兩人') : ''}</div>`;
+    }).join('') : '<p class="hint">這一洲現在沒有其他強者。</p>';
+    const pacts = G.pactTargets().map(f => {
+      const on = G.pacted(s.fac, f), deny = (s.flags['nopact_' + f] || 0) >= s.day;
+      const until = on ? s.pacts.find(x => (x.a === s.fac && x.b === f) || (x.b === s.fac && x.a === f)).until : 0;
+      return btn('a:pact:' + f, (on ? '已與' : '向') + G.FAC_N(f) + (on ? '結盟' : '提出結盟'), on ? `到第 ${until} 天為止互不攻擊` : deny ? '對方拒絕中' : `暫時結盟 ${G.PACT_DAYS} 天`, 0, on || deny);
+    }).join('');
+    const npcPacts = (s.pacts || []).filter(x => x.a !== s.fac && x.b !== s.fac).map(x => `${G.FAC_N(x.a)}與${G.FAC_N(x.b)}（到第 ${x.until} 天）`).join('、');
+    c.innerHTML = `<h3>亂鬥 第 ${s.day}/${G.WAR_DAYS} 天 · ${G.CONT[s.loc]}</h3>${res()}
+      <p class="hint" style="margin-top:10px">第 ${G.WAR_DAYS} 天結束時，99 萬匹以上的人上月球決鬥，未滿 99 萬匹直接落敗。你現在 ${G.fmtP(s.power)}。</p>
+      <h4 class="sub">世界地圖（點一洲移動過去，花一天）</h4><div class="map">${map}</div>
+      <h4 class="sub">${G.CONT[s.loc]}的強者</h4>${people}
+      <h4 class="sub">今天做什麼</h4><div class="choices">
+        ${btn('a:train', '修行', '提升力量')}
+        ${btn('a:meditate', '閉關冥想', '提升完全境界，恢復健康與流量')}
+        ${btn('a:rest', '休養', '恢復健康與流量')}
+        ${btn('a:scout', '探查', '今天看得到所有人在哪，並摸清身邊對手的底細')}
+      </div>
+      <h4 class="sub">陣營結盟</h4><div class="choices">${pacts || `<p class="hint">${s.flags.solo ? '全世界都是你的敵人，沒有人會跟你結盟。' : '沒有其他陣營了。'}</p>`}</div>
+      ${npcPacts ? `<p class="hint">其他陣營的同盟：${npcPacts}</p>` : ''}`;
+  } else if (s.phase === 'moon') {
+    const id = G.moonFoe(), n = s.npc[id];
+    c.innerHTML = `<h3>月球決鬥</h3>${res()}
+      <div class="body" style="margin-top:12px">月面上只剩百萬匹級的強者。一個接一個打倒他們，最後站著的人就是贏家。\n進度 ${s.moonI}/${s.moonQ.length}：下一位是<b>${esc(G.CH[id].e)}${esc(G.CH[id].n)}</b>（${G.fmtP(n.p)}，血 ${Math.round(n.hp)}）。</div>
+      <div class="choices">${btn('moon', '迎戰' + G.CH[id].n, '月球上不能撤退，輸了就結束', 1)}</div>`;
+  } else if (s.phase === 'battle') {
+    const b = s.battle;
+    c.innerHTML = `<h3>對決：${esc(b.e)}${esc(b.n)}</h3>
+      <div class="fight">
+        <div><small>${esc(s.name)}</small><div class="hp me"><i style="width:${b.me}%"></i></div><small>${Math.round(b.me)}</small></div>
+        <div><small>${esc(b.n)}</small><div class="hp"><i style="width:${b.hp}%"></i></div><small>${Math.round(b.hp)}</small></div>
+      </div>
+      ${G.isBashen() ? `<div class="tier">霸者天神（打倒 ${s.kills || 0} 人）：造成傷害 +${Math.round((G.bsDeal() - 1) * 100)}%，受到傷害 −${Math.round((1 - G.bsTake()) * 100)}%</div>` : ''}
+      <div class="fight" style="margin-top:-6px">
+        <div>${fbar('流量 ' + Math.round(G.flowOf()) + '/' + G.flowMax(), G.flowOf(), G.flowMax())}${G.flowFactor() < 1 ? `<small style="color:var(--red)">力量暫降為 ${G.fmtP(G.effP())}</small>` : ''}</div>
+        <div>${b.fl == null ? '' : fbar('流量 ' + Math.round(b.fl) + '/' + b.flm, b.fl, b.flm)}${b.fl != null && G.eFactor(b) < 1 ? `<small style="color:var(--red)">${esc(b.n)}力量下降</small>` : ''}</div>
+      </div>
+      <div class="choices">${G.fightOptions().map(o => btn('b:' + o.k, o.t, o.d, o.hot, o.dis)).join('')}</div>
+      <div class="blog">${b.log.slice(0, 12).map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
+  } else if (s.phase === 'end') {
+    const e = s.ending;
+    c.innerHTML = `<h3>結局：${esc(e.title)}</h3><div class="body">${esc(e.text)}</div>
+      <div class="res">最終力量 ${s.awake === 2 ? G.fmtP(s.power) : '未覺醒'} · ${s.age} 歲${s.fac ? ' · ' + G.FAC[s.fac].n : ''}${s.mentor ? ' · 師承' + G.CH[s.mentor].n : ''}</div>
+      <div class="choices">${btn('again', '再活一次', '', 1)}</div>`;
+  }
+}
+
+function logView() {
+  const s = S();
+  $('log').innerHTML = s ? s.log.slice(0, 80).map(l => `<li class="${l.big ? 'big' : ''}"><em>${esc(l.a)}</em>${esc(l.t)}</li>`).join('') : '<li>還沒有紀錄。</li>';
+  const h = hist();
+  $('hist').innerHTML = h.length ? h.slice(0, 20).map(x => `<p>${esc(x.name)}（${esc(x.origin)}）— ${esc(x.title)}，${esc(x.power)}</p>`).join('') : '<p>還沒有過往人生。</p>';
+}
+
+function render() { status(); card(); logView(); save(); }
+
+function recordEnd() {
+  const s = S();
+  if (!s || s.phase !== 'end' || s.recorded) return;
+  s.recorded = 1;
+  const h = hist();
+  h.unshift({name: s.name, origin: G.ORIGINS[s.origin].n, title: s.ending.title, power: s.awake === 2 ? G.fmtP(s.power) : '未覺醒'});
+  try { localStorage.setItem(HK, JSON.stringify(h.slice(0, 50))); } catch (e) {}
+}
+
+$('card').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const k = b.dataset.k, s = S();
+  if (k.startsWith('o:')) { G.newLife(nameDraft.trim(), k.slice(2), {hard: hardDraft, slow: slowDraft, solo: soloDraft}); nameDraft = ''; }
+  else if (k.startsWith('c:')) { G.createTech(techDraft, k.slice(2)); techDraft = ''; }
+  else if (k === 'title') { G.setTitle(titleDraft); titleDraft = ''; }
+  else if (k === 'heart') G.takeHeart();
+  else if (k === 'again') { G.S = null; }
+  else if (k.startsWith('t:')) G.train(+k.slice(2));
+  else if (k.startsWith('build:')) G.build(k.slice(6));
+  else if (k.startsWith('e:')) G.choose(+k.slice(2));
+  else if (k.startsWith('f:')) G.join(k.slice(2));
+  else if (k.startsWith('a:')) { s.res = ''; G.act(k.slice(2)); }
+  else if (k === 'moon') { s.res = ''; G.moonFight(); }
+  else if (k.startsWith('b:')) G.fightRound(k.slice(2));
+  recordEnd();
+  render();
+  $('card').scrollIntoView({block: k === 'again' ? 'start' : 'nearest', behavior: 'smooth'});
+});
+$('card').addEventListener('input', e => { if (e.target.id === 'nm') nameDraft = e.target.value; if (e.target.id === 'tn') techDraft = e.target.value; if (e.target.id === 'tt') titleDraft = e.target.value; });
+$('card').addEventListener('change', e => { if (e.target.id === 'hard') hardDraft = e.target.checked; if (e.target.id === 'slow') slowDraft = e.target.checked; if (e.target.id === 'solo') soloDraft = e.target.checked; });
+// 重新投胎：按一次先確認（避免誤觸丟掉進度），再按一次才重來，並把畫面捲回最上面
+let armed = 0;
+function restart(btnEl) {
+  if (G.S && G.S.phase !== 'end' && armed < Date.now()) {
+    armed = Date.now() + 4000;
+    document.querySelectorAll('.rs').forEach(b => { b.textContent = '再按一次確認，放棄這一生'; b.classList.add('warn'); });
+    setTimeout(() => document.querySelectorAll('.rs').forEach(b => { b.textContent = '重新投胎'; b.classList.remove('warn'); }), 4000);
+    return;
+  }
+  armed = 0; G.S = null; nameDraft = ''; render();
+  document.querySelectorAll('.rs').forEach(b => { b.textContent = '重新投胎'; b.classList.remove('warn'); });
+  $('card').scrollIntoView({block: 'start', behavior: 'smooth'});
+  $('card').classList.remove('flash'); void $('card').offsetWidth; $('card').classList.add('flash');
+}
+document.addEventListener('click', e => { const b = e.target.closest('.rs'); if (b) restart(b); });
+
+function start(data) {
+  let s = data && data.state;
+  if (!s) { try { s = JSON.parse(localStorage.getItem('seatiger.save') || 'null'); } catch (e) {} }
+  if (s && s.phase) G.S = s;
+  if (G.S && G.S.power > 1000000) G.S.power = 1000000;
+  // 舊版存檔：強者之戰還是挑戰名單制的，換成亂鬥
+  if (G.S && (G.S.phase === 'war' || G.S.phase === 'battle') && !G.S.npc) { G.initBrawl(); G.S.phase = 'war'; G.S.battle = null; G.S.res = '強者之戰改成了亂鬥，你被傳送到出發地。'; }
+  if (G.S && G.S.flow == null && G.S.st) G.S.flow = G.flowMax();   // 舊存檔沒有流量，補滿   // 舊存檔超過上限的，壓回 100 萬匹
+  // 舊存檔：已經過了 25 萬匹但還沒有自創招式的，補上創招事件
+  if (G.S && G.S.power >= 250000 && !G.S.custom && (G.S.phase === 'life' || G.S.phase === 'war')) G.S.createPending = 1;
+  if (G.S && G.S.power >= 500000 && !G.S.title && (G.S.phase === 'life' || G.S.phase === 'war')) G.S.titlePending = 1;
+  render();
+}
+window.claude?.hot?.snapshot(() => ({state: G.S}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
