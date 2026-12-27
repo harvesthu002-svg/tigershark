@@ -170,6 +170,7 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-temp
 {
 /* ===== 資料 ===== */
 const ORIGINS = {
+  vietnam:{n:'越南', d:'在湄公河畔長大，從小就比同齡人聰明。', st:{body:30,mind:25,wit:30,bond:15,money:10}, aw:.05, hidden:1},   // 「地獄戰三強」裡地獄的出身（投胎時不會出現）
   harbor: {n:'香港漁村', d:'在海邊長大，水性好，鄰里情深。', st:{body:30,mind:20,wit:15,bond:30,money:10}, aw:.05},
   ny:     {n:'紐約貧民窟', d:'街頭打滾出身，拳頭比道理有用。', st:{body:38,mind:15,wit:15,bond:20,money:5}, aw:.04},
   orphan: {n:'藍夢孤兒院', d:'被藍夢公司收養的孩子之一，從小接受測試。', st:{body:24,mind:30,wit:32,bond:10,money:20}, aw:.12, talent:.2},
@@ -233,11 +234,15 @@ const STN = {body:'體魄', mind:'精神', wit:'智識', bond:'人緣', money:'�
 const WAR_DAYS = 30;
 // ── 亂鬥設定 ──
 // 「海虎II 最終戰」的四個戰區
-const ZONES = {z1:'第一戰區', z2:'第二戰區', z3:'第三戰區', z4:'第四戰區'};
-const ZONE_D = {z1:'白首男 vs 黑暗', z2:'白次男 vs 破夢、金鋼', z3:'藍夢', z4:'天國高手 vs 藍夢公司高手'};
+const ZONES = {z1:'第一戰區', z2:'第二戰區', z3:'第三戰區', z4:'第四戰區', z5:'第五戰區・月球'};
+const ZONE_D = {z1:'白首男 vs 黑暗', z2:'白次男 vs 破夢、金鋼', z3:'藍夢', z4:'天國高手 vs 藍夢公司高手', z5:'海虎與奧加對峙（互不出手）'};
+// 月球：99 萬匹以上或蓬萊山輝夜才上得去；海虎和奧加在上面對峙，不移動也不互相攻擊
+const canMoon = () => S.power >= MOON_P || isKaguya();
+const onMoon = id => S.npc[id] && S.npc[id].loc === 'z5';
 const isFinale = () => !!(S && S.flags && S.flags.finale);
 const PL = () => isFinale() ? ZONES : CONT;
 const FOF = id => (S && S.npc && S.npc[id] && S.npc[id].fac) || CH[id].fac;   // NPC 這一局的陣營（最終戰會改寫）
+const FIN_STANDOFF = 3;   // 最終戰：白首男與黑暗至少對峙三天（前三天兩人都不會被對方打倒）
 const FIN_ROUNDS = 5;   // 最終戰：每場戰鬥最多五回合，打不完就各自退開（沒有天數限制）
 const FIN_FIGHT_P = .2;   // 最終戰：NPC 每天只有兩成機會出手，而且一天最多打一場（放慢戰況）
 const FIN_NPC_DMG = .5;   // 最終戰：NPC 之間的戰鬥傷害減半（直接傷害也一樣）
@@ -284,7 +289,7 @@ const npcGrow = (id, g) => { if (isFinale() || !GROW.includes(id)) return; const
 const FAC_N = f => f === 'wushen' ? '神秘七大強者' : f === 'none' ? '無陣營' : FAC[f] ? FAC[f].n : f;
 const MAX_P = 1000000;   // 力量上限：100 萬匹
 const PATH_CAP = 680000; // 首男道：得到心臟之前最多 68 萬匹
-const capOf = () => S.origin === 'shounan' && !S.heart ? PATH_CAP : MAX_P;
+const capOf = () => S.origin === 'shounan' && !S.heart && !(S.flags && S.flags.pathFree) ? PATH_CAP : MAX_P;
 // 同陣營的心臟：各陣營由誰交出心臟
 const HEART = {blue:'orca', heaven:'hell', lion:'tiandao', tiger:'tiger'};
 
@@ -322,24 +327,56 @@ function gainPower(g) {
   if (before < 250000 && S.power >= 250000 && !S.custom) S.createPending = 1;
   if (before < 500000 && S.power >= 500000 && !S.title) S.titlePending = 1;
 }
-const eff = (p, r) => p * (1 + r * 0.07);
+// 90 萬匹以上，每一萬匹的差距放大（HIGH_K 倍）：例如 99 萬 vs 97 萬的差距，比 59 萬 vs 57 萬大得多
+const HIGH_P = 900000, HIGH_K = 5;
+const highP = p => p > HIGH_P ? HIGH_P + (p - HIGH_P) * HIGH_K : p;
+const eff = (p, r) => highP(p) * (1 + r * 0.07);
 // ── 流量：招式消耗的 MP ──
 // 上限 = 體魄 × 1.5 + 精神 × 1.2（兩項都 100 時為 270）；敵人上限 = 60 + 完全境界 × 10
 // 低於上限三成時力量暫時下降，流量 0 時只剩六成；完全境界每級減少 4% 消耗（10 級時只要六成）
 const FLOW_LOW_R = .3;
-const COST = {tech:15, tech2:15, custom:12, limit:25, fleet:15, naka:10, regen:30, summon:20, ao:20, aka:20, murasaki:35};
+const COST = {servant:20, hgzen:45, hgsword:25, hgtaiji:25, tech:15, tech2:15, custom:12, limit:25, fleet:15, naka:10, regen:30, summon:20, ao:20, aka:20, murasaki:35};
 // 彩蛋「五條悟」：一次性招式蒼、赫（每場各一次），兩招都用過後解鎖茈；被動「無下限」「六眼」
 const GOJO = {ao:{n:'蒼', m:2.0}, aka:{n:'赫', m:2.0}, murasaki:{n:'茈', m:3.5, cap:75}};
 const GOJO_DEATH = ['dead', 'moondead', 'selfdestruct', 'sick', 'durian', 'gojodead'];   // 會觸發機場事件的死亡結局
-const MUGEN_P = 750000;   // 無下限：75 萬匹以下的攻擊完全碰不到你
+const MUGEN_P = 750000;
+// ── 模式「地獄戰三強」：沒有養成也沒有強者之戰，玩家操控地獄連戰（數值依玩家設定）──
+const HG = [null,
+  {n:'第一戰：三強圍攻', foes:[['leo', 900000], ['tiandao', 900000], ['orca', 900000]], me: 990000, d:'90 萬匹的雄獅、天道、奧加同時出手。撐過三回合，就進入第二戰。'},
+  {n:'第二戰：雄獅', foes:[['leo', 920000]], me: 990000, d:'雄獅的磁場升到 92 萬匹。'},
+  {n:'第三戰：天道', foes:[['tiandao', 980000]], me: 940000, d:'眼看雄獅倒下，憤怒的天道力量提升到 98 萬匹。連戰之後地獄剩 94 萬匹。'},
+  {n:'第四戰：奧加', foes:[['orca', 970000]], me: 940000, god: 990000, d:'97 萬匹的奧加終於親自出手。地獄剩 94 萬匹（打完天道才來的話只剩 90 萬匹），但這一戰召喚的地獄戰神仍有 99 萬匹。'},
+  {n:'第五戰：藍夢與白次男', foes:[['lanmeng', 900000], ['jinan', 680000]], sigs:{jinan:'tiandao'}, me: 300000, d:'連戰之後，地獄只剩 30 萬匹。眼前是 90 萬匹的藍夢，以及只會天武殺道、還不會斷虎道的 68 萬匹白次男。'},
+  {n:'第六戰：尊嚴一戰', foes:[['orca', 30000]], me: 30000, d:'敗給藍夢的地獄只剩 3 萬匹，同樣只剩 3 萬匹的奧加走了過來。這是最後的尊嚴一戰。'},
+];
+const HG_ROUNDS1 = 3;       // 第一戰撐過三回合
+const HG_SPLIT_FL = .3;     // 雄獅血量與流量都低於三成時可以使出地獄分解
+const HG_ZEN = {m: 2.2, cap: 90, godCap: 80};   // 三擊合一無極震禪：地獄與地獄戰神同時使出無極震禪（威力 ×2.2、無視防守）
+const hgZenOk = b => isHg() && S.hg.stage === 4 && b.sawZen && !b.used.hgzen;
+const HG_CD = 3;            // 地獄輪迴劍、太極地獄拳的冷卻回合
+const HG_MOVES = {hgsword:{n:'地獄輪迴劍', m:1.3, d:'對所有敵人造成傷害，助陣的人也逃不掉'}, hgtaiji:{n:'太極地獄拳', d:'這回合不攻擊，把敵人打來的傷害全部反彈回去'}};
+const hgSplitOk = b => isHg() && S.hg.stage === 2 && b.hp < 30 && b.fl < b.flm * HG_SPLIT_FL;
+const godP = () => isHg() && HG[S.hg.stage] && HG[S.hg.stage].god || S.power;
+const HG_REST = {hp: 10, fl: .15};   // 每打完一戰的喘息：健康 +10、流量回復一成五     // 雄獅流量低於三成時可以使出地獄分解
+const isHg = () => !!(S && S.flags && S.flags.hg);
+// 爆擊與閃避：爆擊傷害 ×1.2；機率隨精神與完全境界提高（NPC 只看完全境界）
+const CRIT_MUL = 1.2;
+const critP  = () => Math.min(.4, .05 + S.st.mind * .002 + S.realm * .015);
+const dodgeP = () => Math.min(.25, .02 + S.st.mind * .001 + S.realm * .01);
+const eCritP  = r => Math.min(.4, .05 + r * .02);
+const eDodgeP = r => Math.min(.25, .02 + r * .012);   // 無下限：75 萬匹以下的攻擊完全碰不到你
 const SIX_EYES = .5;      // 六眼：流量消耗減半
+const DUO_FOES = ['shounan', 'jinan'];   // 看到地獄戰神與英靈同時在場時，會召喚兩個二重戰神的人
+const SERVANTS = ['Saber', 'Lancer', 'Archer', 'Rider', 'Caster', 'Assassin', 'Berserker'];
+const LIFE_PER_FLOW = .4;   // 願望「無限的流量」：不再消耗流量，改成每 1 點流量扣 0.4 點血
+const servantP = () => Math.max(10000, S.power - 100000);   // 從者強度：玩家匹數 − 10 萬匹
 const GOD_UPKEEP = 8;   // 地獄戰神在場時，每回合與使用者共用、額外消耗的流量（受完全境界減免）
 const REGEN_HEAL = 25, E_SPECIAL = 25;
 // 細胞重組隨完全境界變強：回血 25 + 境界 × 2.5（10 級時 50）；那一回合受到的傷害減少 境界 × 5%（10 級時減半）
 const regenHeal = r => Math.round(REGEN_HEAL + r * 2.5);
 const regenGuard = r => Math.max(.5, 1 - r * .05);
 const flowMax = () => Math.max(1, Math.round(S.st.body * 1.5 + S.st.mind * 1.2));
-const flowOf = () => Math.min(flowMax(), S.flow == null ? flowMax() : S.flow);
+const flowOf = () => S.flags && S.flags.infFlow ? flowMax() : Math.min(flowMax(), S.flow == null ? flowMax() : S.flow);
 const ratioFactor = (f, m) => f >= m * FLOW_LOW_R ? 1 : +(0.6 + 0.4 * f / (m * FLOW_LOW_R)).toFixed(2);
 const flowFactor = () => ratioFactor(flowOf(), flowMax());
 const realmCut = r => Math.max(.6, 1 - r * .04);
@@ -347,7 +384,13 @@ const isGojo = () => !!(S && S.flags && S.flags.gojo);
 const sixEyes = () => isGojo() ? SIX_EYES : 1;
 const costOf = k => COST[k] ? Math.ceil(COST[k] * realmCut(S.realm) * sixEyes()) : 0;
 const effP = () => Math.round(S.power * flowFactor());
-const addFlow = n => { S.flow = Math.max(0, Math.min(flowMax(), flowOf() + n)); };
+const addFlow = n => {
+  if (S.flags && S.flags.infFlow) {   // 無限的流量：流量永遠全滿，戰鬥中的消耗改從血量扣（退還時也加回血量）
+    if (S.phase === 'battle' && S.battle) S.battle.me = Math.max(0, Math.min(100, S.battle.me + n * LIFE_PER_FLOW));
+    S.flow = flowMax(); return;
+  }
+  S.flow = Math.max(0, Math.min(flowMax(), flowOf() + n));
+};
 const eFlowMax = r => 60 + r * 10;
 const eCost = (c, r) => Math.ceil(c * realmCut(r));
 const eFactor = b => ratioFactor(b.fl, b.flm);
@@ -485,7 +528,7 @@ const EV = [
     ch:[{t:'硬撐著照常修練', f:()=>'燒退之後，你發現身體比以前更耐打了。'+add({health:-12,body:3})},
         {t:'乖乖休養', f:()=>'家人輪流照顧你。'+add({health:6,money:-4,bond:2})}]},
   {id:'love', w:.8, c:()=>S.age>=15&&!S.flags.love, t:'你喜歡上一個人。對方好像也常常偷看你。',
-    ch:[{t:'鼓起勇氣告白', f:()=>{ S.flags.love=1; return ch(.4+S.st.bond/150) ? '對方紅著臉點頭。從此你多了一個想保護的人。'+add({bond:5,shou:3}) : G.loveFail(); }},
+    ch:[{t:'鼓起勇氣告白', f:()=>{ S.flags.love=1; return ch(.2+S.st.bond/150) ? '對方紅著臉點頭。從此你多了一個想保護的人。'+add({bond:5,shou:3}) : G.loveFail(); }},
         {t:'先專心修行', f:()=>'變強比較重要。你這樣告訴自己。'+add({mind:3,ba:1})}]},
   {id:'news', w:.9, c:()=>S.age>=12, t:'新聞說太平洋上空出現兩道光柱相撞，附近的島嶼全部停電。大家說那是強者在決鬥。',
     ch:[{t:'總有一天我也要站在那裡', f:()=>'你把剪報貼在床頭。'+add({ba:2,mind:1})},
@@ -516,6 +559,23 @@ const EV = [
         }},
         {t:'那只是傳說', f:()=>'你把這個故事當成笑話聽聽就算了。'+add({mind:1})}]},
   // 提督與鋼材：體魄判定（成功率 = 35% + 體魄 / 120）；成功後接著問要不要打甲級作戰，暗示「甲魚」彩蛋
+  // 白髮女醫生請你幫忙採藥：智識判定。成功會聽到關於月球與「公主殿下」的自言自語，失敗則中毒
+  // 稱號「御主」：強者之戰開始前必定出現
+  {id:'master', w:0, c:()=>false, t:'手臂上出現三劃令咒，似乎有什麼你不知道的事情要發生了。',
+    ch:[{t:'試著將磁場力量注入其中。', f:()=>{ S.servant = pick(SERVANTS); S.chain = 'master2'; return `你把磁場力量灌進令咒。三劃紅光同時亮起，魔法陣在腳下展開——${S.servant}回應了你的召喚。`; }},
+        {t:'前往教會避難。', f:()=>'你躲進了教會。神父看了你手上的令咒一眼，什麼都沒說。等你走出教會時，令咒已經消失了。'},
+        {t:'磁場力量，我命令你吸收！', f:()=>{ S.power = Math.min(capOf(), S.power + 30000); return '三劃令咒化成紅光，被你的磁場硬生生吸了進去。（力量 +3 萬匹）'; }}]},
+  {id:'master2', w:0, c:()=>false, t:'你以一人之力橫掃整場戰爭，即使你還搞不清楚狀況，但已經獲得許願的機會。',
+    ch:[{t:'無限的流量', f:()=>{ S.flags.infFlow = 1; S.marks.push('無限流量'); S.flow = flowMax(); return '從今以後，你的流量再也不會減少——但每一次出招，消耗的都是你的生命。'; }},
+        {t:'大量的財富', f:()=>'你獲得了 100000000 影子國幣（相當於 10 財產）。' + add({money:10})},
+        {t:'解開首男道的限制', f:()=>{ S.flags.pathFree = 1; return S.origin === 'shounan' ? '首男道的枷鎖碎了。你的力量不再被鎖在 68 萬匹。' : '你許下了這個願望……可是你本來就不是首男道出身，什麼也沒有改變。'; }},
+        {t:'從者留下來', f:()=>{ S.servantStay = 1; S.marks.push('從者 ' + S.servant); return `${S.servant}留了下來。強者之戰中，你可以像地獄戰神那樣召喚${S.servant}並肩作戰。`; }}]},
+  {id:'herb', w:.8, c:()=>S.age>=10, t:'竹林邊，一位白髮紮成長辮的女醫生攔住了你。她說藥材不夠了，請你幫忙進山採一種只長在崖邊的草藥。',
+    ch:[{t:'答應', f:()=>{
+          if (ch(.35 + S.st.wit / 120)) return '你憑著學過的藥草知識，很快就找齊了草藥。回去交給她時，你聽到女醫生低聲自言自語：「最近月球上似乎會不平靜，希望公主殿下不要返鄉湊熱鬧。」' + add({wit:1});
+          return '你認錯了草，採回一把長得很像的毒草，還不小心沾到了汁液。手臂發黑發麻——你中毒了。女醫生嘆了口氣，替你解了毒，但你還是虛弱了好一陣子。' + add({health:-15});
+        }},
+        {t:'拒絕', f:()=>'你搖搖頭說自己有事，轉身離開了竹林。' + add({})}]},
   {id:'admiral', w:.8, c:()=>S.age>=12, t:'港邊有個戴著白色軍帽的人，正推著一台裝滿鋼材的推車，累得滿頭大汗。他說自己是「提督」，船塢那邊急著要這批資材。',
     ch:[{t:'幫他搬鋼材', f:()=>{
           if (ch(.35 + S.st.body / 120)) { S.chain = 'admiral2'; return '你一口氣把整車鋼材推進了船塢。提督拍拍你的肩膀，硬塞給你一筆謝禮。' + add({money:10, body:1}); }
@@ -586,7 +646,7 @@ function pickEvent() {
 /* ===== 對外的操作 ===== */
 const G = {
   get S() { return S; }, set S(v) { S = v; },
-  isGojo: () => isGojo(), GOJO, MUGEN_P, isBashen: () => isBashen(), bsDeal: () => bsDeal(), bsTake: () => bsTake(), COST, FLOW_LOW_R, REGEN_HEAL, costOf, flowMax: () => flowMax(), eFactor, flowOf: () => flowOf(), flowFactor: () => flowFactor(), effP: () => effP(), isKaguya: () => isKaguya(), SIG, SIG_DESC, sigsOf, MAX_P, SHIPS, BUILD, NAKA_N, fullFleet: () => fullFleet(), isAdmiral, nakaMul, CONT, ZONES, ZONE_D, FIN_ROUNDS, FIN_FIGHT_P, PL: () => PL(), FOF: id => FOF(id), isFinale: () => isFinale(), HOME, MOON_P, PACT_DAYS, FAC_N, SEASON, isSlow: () => isSlow(), HARD_LADDER, ORIGINS, CH, FAC, TECH, TIERS, STN, WAR_DAYS, TRAIN, CUSTOM_ST, PATH_CAP, HEART, capOf: () => capOf(), fmtP, eff, techOf, techMul, customMul, lean,
+  HIGH_P, HIGH_K, highP, HG, HG_REST, isHg: () => isHg(), critP: () => critP(), dodgeP: () => dodgeP(), eCritP, eDodgeP, CRIT_MUL, isGojo: () => isGojo(), GOJO, MUGEN_P, isBashen: () => isBashen(), bsDeal: () => bsDeal(), bsTake: () => bsTake(), COST, FLOW_LOW_R, REGEN_HEAL, costOf, flowMax: () => flowMax(), eFactor, flowOf: () => flowOf(), flowFactor: () => flowFactor(), effP: () => effP(), isKaguya: () => isKaguya(), SIG, SIG_DESC, sigsOf, MAX_P, SHIPS, BUILD, NAKA_N, fullFleet: () => fullFleet(), isAdmiral, nakaMul, CONT, ZONES, ZONE_D, canMoon: () => canMoon(), FIN_ROUNDS, FIN_FIGHT_P, PL: () => PL(), FOF: id => FOF(id), isFinale: () => isFinale(), HOME, MOON_P, PACT_DAYS, FAC_N, SEASON, isSlow: () => isSlow(), HARD_LADDER, ORIGINS, CH, FAC, TECH, TIERS, STN, WAR_DAYS, TRAIN, CUSTOM_ST, PATH_CAP, HEART, capOf: () => capOf(), fmtP, eff, techOf, techMul, customMul, lean,
   createTech(name, st) {
     if (!CUSTOM_ST.includes(st)) return;
     name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 12) || `${S.name}之拳`;
@@ -643,6 +703,7 @@ const G = {
     const r = e.ch[i].f(); S.res = r; log(`${e.ch[i].t}：${r}`);
     if (S.phase !== 'life') { S.ev = null; return; }   // 事件直接導向結局（或機場事件）
     if (S.chain) { S.ev = S.chain; S.chain = null; return; }   // 接續事件：同一回合直接進入下一段
+    if (e.id === 'master' || e.id === 'master2') { S.ev = null; return G.toWar(); }   // 令咒事件結束後直接進入強者之戰
     S.ev = null; G.nextYear();
   },
   nextYear() {
@@ -652,6 +713,12 @@ const G = {
     if (S.st.health <= 0) return G.end(S.flags.durian ? 'durian' : 'sick');
     if (S.age > 20) {
       if (S.awake < 2) return G.end('mundane');
+      if (S.title === '御主' && !S.seen.master) { S.ev = 'master'; S.step = 'event'; return; }   // 稱號「御主」：強者之戰開始前的令咒事件
+      G.toWar();
+    }
+  },
+  toWar() {
+    {
       S.phase = 'faction';
       if (S.flags.solo) { G.join('solo'); return; }
       if (S.flags.finale) { G.join('heaven'); return; }
@@ -717,6 +784,52 @@ const G = {
     S.phase = 'life'; S.step = 'train'; S.ev = null;
     S.res = `你從死亡邊緣走了回來（健康 ${Math.round(S.st.health)}）。`;
   },
+  // ── 地獄戰三強 ──
+  hgStart() {
+    newLife('地獄', 'vietnam', {});
+    S.name = '地獄'; S.flags = {hg: 1}; S.marks = ['地獄戰三強']; S.age = 30;
+    S.st = {body: 85, mind: 80, wit: 100, bond: 30, money: 40, health: 100};
+    S.realm = 9; S.awake = 2; S.power = 990000; S.tech = 'hellg'; S.tech2 = null; S.custom = null; S.title = CH.hell.e;
+    S.fac = 'heaven'; S.createPending = 0; S.titlePending = 0; S.npc = {}; S.allies = []; S.flow = flowMax();
+    S.hg = {stage: 0, next: 1}; S.phase = 'hg';
+    S.res = '天國的大門前，只站著地獄一個人。雄獅、天道、奧加——三強同時來了。';
+    log('地獄戰三強：地獄一人迎戰三強。', true);
+  },
+  hgGo() {
+    if (!isHg() || S.phase !== 'hg') return;
+    const st = S.hg.next, cfg = HG[st]; S.hg.stage = st; S.hg.split = 0; S.res = '';
+    S.power = st === 4 && S.hg.from3 ? 900000 : cfg.me;   // 打贏第三戰才來到第四戰的話，地獄只剩 90 萬匹
+    if (st === 6) { S.st.health = 40; S.flow = Math.max(flowOf(), flowMax() * .25); }   // 尊嚴一戰：地獄重新站起來（健康 40，流量至少回到四分之一）
+    S.flow = Math.min(S.flow, flowMax());
+    // 三強的流量會從第一戰延續下來（血量重新開始）；第六戰的奧加與地獄一樣重新站起來
+    // 除了第六戰，敵我雙方的傷勢（血量）與流量都會延續到下一戰
+    const carry = S.hg.carry || (S.hg.carry = {});
+    for (const id in S.npc) carry[id] = {fl: S.npc[id].fl, hp: S.npc[id].hp};
+    S.npc = {};
+    for (const [id, p] of cfg.foes) { const r = CH[id].r, fm = eFlowMax(r); const cy = st < 6 && carry[id]; S.npc[id] = {p, r, hp: cy ? Math.max(1, cy.hp) : 100, fl: cy ? cy.fl : fm, flm: fm, alive: true, with: false, loc: 'hg', fac: CH[id].fac}; }
+    const [main, ...rest] = cfg.foes.map(x => x[0]);
+    G.startBattle(main, false, 'hg');
+    const b = S.battle; b.log.unshift(`【${cfg.n}】${cfg.d}`);
+    if (st < 6 && S.hg.me != null) b.me = S.hg.me;   // 地獄的傷勢延續（第六戰重新站起來）
+    rest.forEach((id, i) => { const n = S.npc[id]; b[i ? 'mate2' : 'mate'] = {id, n: CH[id].n, p: n.p, r: n.r, hp: n.hp, fl: n.fl, flm: n.flm, sigOf: cfg.sigs && cfg.sigs[id]}; });
+  },
+  hgNext(win, draw) {
+    const st = S.hg.stage;
+    if (!win && !draw) {
+      if (st === 5) { S.hg.next = 6; S.phase = 'hg'; S.res = '地獄倒在藍夢腳下。可是戰鬥還沒結束——'; log('第五戰敗給藍夢。', true); return; }
+      return G.end(st === 6 ? 'hgdignitylose' : 'hgfall');
+    }
+    if (st === 5) return G.end('hgwin');
+    if (st === 6) return G.end('hgdignity');
+    const next = st === 2 && S.hg.split ? 4 : st + 1;
+    if (st === 3) S.hg.from3 = 1;
+    S.hg.me = Math.max(1, S.battle.me); S.flow = Math.min(flowMax(), flowOf() + flowMax() * HG_REST.fl);   // 血量不回復，只回一點流量
+    S.hg.next = next; S.phase = 'hg';
+    S.res = st === 1 ? '三回合過去，三強各自退開半步。雄獅的磁場又漲了一截，獨自走上前來。'
+      : S.hg.split ? '「地獄分解！」被削弱的雄獅在地獄的磁場裡被一寸寸分解。天道不能見死不救，耗盡力量用細胞重組把雄獅救了回來——兩人都再也站不起來。地獄跳過天道，直接走向奧加。'
+      : `${HG[st].n.split('：')[1]}倒下了。你喘了口氣，傷勢沒有好轉（流量回復 ${Math.round(HG_REST.fl * 100)}%）。`;
+    log(`${HG[st].n}結束。`, true);
+  },
   // 「全都停手，我去和次男單挑！」：不論勝敗都直接進入結局
   finChoose(k) {
     if (!S.finChoice) return;
@@ -743,8 +856,8 @@ const G = {
   },
   // ── 海虎II 最終戰 ──
   initFinale() {
-    const place = {shounan:'z1', dark:'z1', jinan:'z2', pam:'z2', jingang:'z2', lanmeng:'z3', fh1:'z4', fh2:'z4', fh3:'z4', fb1:'z4', fb2:'z4', fb3:'z4'};
-    const facOver = {jinan:'cinan', dark:'cinan'};
+    const place = {shounan:'z1', dark:'z1', jinan:'z2', pam:'z2', jingang:'z2', lanmeng:'z3', fh1:'z4', fh2:'z4', fh3:'z4', fb1:'z4', fb2:'z4', fb3:'z4', tiger:'z5', orca:'z5'};
+    const facOver = {jinan:'cinan', dark:'cinan', tiger:'heaven'};   // 最終戰中海虎屬於天國
     S.npc = {};
     for (const id in place) {
       const c = CH[id];
@@ -757,14 +870,14 @@ const G = {
     log('海虎II・最終戰。天國、藍夢公司、次男陣營在四個戰區同時開打，藍夢公司暫時與次男陣營同盟。', true);
   },
   finalePhase() {
-    const ids = Object.keys(S.npc).filter(id => S.npc[id].alive && !S.npc[id].with);
+    const ids = Object.keys(S.npc).filter(id => S.npc[id].alive && !S.npc[id].with && !onMoon(id));   // 月球上的人不移動、不出手
     const foeOf = id => ids.filter(o => o !== id && S.npc[o].alive && S.npc[o].loc === S.npc[id].loc && G.hostile(FOF(id), FOF(o)));
     // 可以自由行動的人（決裂後的藍夢、打贏的藍夢公司高手）：戰區裡沒有敵人就移動到有最弱敵人的戰區
-    const free = id => (id === 'lanmeng' && S.fin.lanFree) || (/^fb/.test(id) && S.fin.blueFree);
+    const free = id => (id === 'lanmeng' && S.fin.lanFree) || (/^fb/.test(id) && S.fin.blueFree) || (id === 'jinan' && S.fin.jinanFree);
     for (const id of ids) {
       if (!free(id) || !S.npc[id].alive || foeOf(id).length || (S.loc === S.npc[id].loc && G.hostile(FOF(id), S.fac))) continue;
       const targets = ids.filter(o => S.npc[o].alive && G.hostile(FOF(id), FOF(o))).sort((a, b) => S.npc[a].hp - S.npc[b].hp);
-      const to = targets.length ? S.npc[targets[0]].loc : S.loc;
+      const to = targets.length ? S.npc[targets[0]].loc : S.loc === 'z5' ? S.npc[id].loc : S.loc;
       if (to !== S.npc[id].loc) { S.npc[id].loc = to; log(`【戰報】${CH[id].n}移動到${ZONES[to]}。`); }
     }
     // 其餘 NPC 不休息、不移動、不成長，只會在自己的戰區戰鬥
@@ -793,7 +906,11 @@ const G = {
   },
   finaleEvents() {
     const N = S.npc;
-    if (G.alive('shounan') && !G.alive('dark') && N.shounan.loc === 'z1' && G.alive('jinan')) { N.shounan.loc = N.jinan.loc; log(`【戰報】白首男擊敗黑暗，轉往${ZONES[N.jinan.loc]}，直取白次男。`, true); }
+    // 黑暗被擊敗後，藍夢還會牽制白首男一天，白首男才能去打白次男
+    if (G.alive('shounan') && !G.alive('dark') && N.shounan.loc === 'z1' && G.alive('jinan')) {
+      if (S.fin.darkDay == null) { S.fin.darkDay = S.day; if (G.alive('lanmeng')) log('【戰報】黑暗倒下了。白首男正要轉往白次男的戰場，藍夢的磁場卻橫在他面前——白首男被藍夢牽制住了。', true); }
+      if (!G.alive('lanmeng') || S.day > S.fin.darkDay) { N.shounan.loc = N.jinan.loc; log(`【戰報】白首男甩開藍夢的牽制，轉往${ZONES[N.jinan.loc]}，直取白次男。`, true); }
+    }
     if (!S.fin.lanFree && G.alive('lanmeng')) {
       const L = N.lanmeng, J = N.jinan;
       const lp = eff(L.p, L.r) * ratioFactor(L.fl, L.flm) * L.hp / 100;
@@ -801,21 +918,35 @@ const G = {
       if (lp >= jp) { S.fin.lanFree = true; S.pacts = S.pacts.filter(x => !(x.a === 'blue' && x.b === 'cinan')); log(G.alive('jinan') ? '【戰報】藍夢看著傷痕累累的白次男，笑了。藍夢公司解除與次男陣營的同盟，藍夢開始自由行動。' : '【戰報】白次男倒下了。藍夢公司解除同盟，藍夢開始自由行動。', true); }
     }
     if (!S.fin.blueFree && ['fh1', 'fh2', 'fh3'].every(id => !G.alive(id)) && ['fb1', 'fb2', 'fb3'].some(id => G.alive(id))) { S.fin.blueFree = true; log('【戰報】第四戰區的天國高手全滅。藍夢公司的高手們開始在各戰區之間自由行動。', true); }
+    // 玩家提早在月球打敗奧加 → 海虎不再被牽制，立刻帶著滿流量下來打白次男
+    if (!S.fin.tigerCame && !G.alive('orca') && G.alive('tiger') && onMoon('tiger')) {
+      S.fin.tigerCame = true;
+      const T = N.tiger, to = G.alive('jinan') ? N.jinan.loc : 'z2';
+      T.fl = T.flm; T.loc = to;
+      log(`【戰報】奧加倒下，月球上的海虎白軍浪不再被牽制。他帶著滿滿的流量從月球躍下，直取${ZONES[to]}的白次男。`, true);
+    }
     if (!G.alive('shounan')) G.tigerArrives();
+    if (!S.fin.jinanFree && S.fin.tigerCame && !G.alive('tiger') && G.alive('jinan')) { S.fin.jinanFree = true; log('【戰報】白次男擊敗了海虎。再也沒有人擋得住他——白次男開始在各戰區之間自由移動。', true); }
+    if (G.alive('orca') && onMoon('orca') && !Object.keys(N).some(id => id !== 'orca' && N[id].alive && FOF(id) !== 'heaven')) { N.orca.alive = false; log('【戰報】藍夢公司與次男陣營只剩奧加一人。奧加看了地球一眼，從月球退場。', true); }
   },
   // 白首男戰敗 → 海虎登場加入天國，秒殺藍夢，並以 0 流量的狀態迎戰白次男
   tigerArrives() {
     if (!isFinale() || !S.fin || S.fin.tigerCame) return;
     S.fin.tigerCame = true;
     const loc = G.alive('jinan') ? S.npc.jinan.loc : 'z2', c = CH.tiger;
-    S.npc.tiger = {loc, hp: 100, flm: eFlowMax(c.r), fl: 0, p: c.p, r: c.r, alive: true, with: false, fac: 'heaven'};
-    log('【戰報】白首男倒下的那一刻，天空被一道光劈開。海虎白軍浪來了。', true);
+    const orcaDown = !G.alive('orca');   // 玩家提早在月球打敗奧加 → 海虎保有滿流量
+    if (!S.npc.tiger || !S.npc.tiger.alive) S.npc.tiger = {loc, hp: 100, flm: eFlowMax(c.r), fl: eFlowMax(c.r), p: c.p, r: c.r, alive: true, with: false, fac: 'heaven'};
+    const T = S.npc.tiger; T.loc = loc;
+    log('【戰報】白首男倒下的那一刻，月球上的海虎白軍浪動了。天空被一道光劈開。', true);
+    if (!orcaDown) { S.npc.orca.alive = false; log('【戰報】奧加被海虎的100萬匹力量擊敗，就此退場。', true); }
     if (G.alive('lanmeng')) { S.npc.lanmeng.alive = false; S.npc.lanmeng.hp = 0; log('【戰報】海虎一拳秒殺了藍夢。', true); }
-    log(`【戰報】海虎的流量在那一拳裡用盡，他以 0 流量的狀態走向${ZONES[loc]}的白次男。`, true);
+    if (orcaDown) { T.fl = T.flm; log(`【戰報】月球上的奧加早已被你擊倒，海虎沒有被牽制，帶著滿滿的流量走向${ZONES[loc]}的白次男。`, true); }
+    else { T.fl = 0; log(`【戰報】一直與奧加對峙的海虎，流量在月球上耗盡。他以 0 流量的狀態走向${ZONES[loc]}的白次男。`, true); }
   },
   // 有人退出亂鬥時的連鎖反應：秋天倒下而黑暗還活著 → 黑暗的力量升到 99 萬匹
   onFall(id) {
     if (isFinale() && id === 'shounan') G.tigerArrives();
+    if (isFinale() && id === 'orca') G.finaleEvents();   // 奧加一倒，海虎立刻下月球
     if (id === 'autumn' && G.alive('dark')) {
       const d = S.npc.dark;
       if (d.p < 990000) { d.p = 990000; log('【戰報】秋天倒下的消息傳到黑暗耳裡。黑暗的磁場暴漲，力量升到 99 萬匹。', true); }
@@ -841,6 +972,7 @@ const G = {
     let r = '';
     if (k.startsWith('move:')) {
       const to = k.slice(5); if (!PL()[to] || to === S.loc) return;
+      if (to === 'z5' && isFinale() && !canMoon()) { S.res = '月球只有 99 萬匹以上的人上得去。'; return; }
       S.loc = to; addFlow(5);
       for (const a of S.allies) if (S.npc[a]) S.npc[a].loc = to;
       r = `你移動到${PL()[to]}。`;
@@ -916,7 +1048,7 @@ const G = {
   },
   npcFight(a, b) {
     const A = S.npc[a], B = S.npc[b];
-    const hit = (x, y, m) => Math.min(45, 18 * Math.pow(eff(x.p, x.r) * ratioFactor(x.fl, x.flm) * m / (eff(y.p, y.r) * ratioFactor(y.fl, y.flm)), .75) * rnd(.85, 1.15)) * (x.bd || 1) * (y.bt || 1);
+    const hit = (x, y, m) => ch(eDodgeP(y.r)) ? 0 : Math.min(45, 18 * Math.pow(eff(x.p, x.r) * ratioFactor(x.fl, x.flm) * m / (eff(y.p, y.r) * ratioFactor(y.fl, y.flm)), .75) * rnd(.85, 1.15)) * (x.bd || 1) * (y.bt || 1) * (ch(eCritP(x.r)) ? CRIT_MUL : 1);   // NPC 之間也有爆擊與閃避
     const move = (x, id) => {
       const sc = eCost(E_SPECIAL, x.r), rc = eCost(COST.regen, x.r);
       const sgs = sigsOf(id).filter(g => x.fl >= eCost(g.cost, x.r)), sg = sgs.length ? pick(sgs) : null;
@@ -934,6 +1066,7 @@ const G = {
       if (ma === 'regen') A.hp = Math.min(100, A.hp + regenHeal(A.r));
       if (mb === 'regen') B.hp = Math.min(100, B.hp + regenHeal(B.r));
       for (const [x, y] of [[A, B], [B, A]]) if (x.lastSig) { if (x.lastSig.type === 'heal') x.hp = Math.min(100, x.hp + 20); if (x.lastSig.type === 'drain') y.fl = Math.max(0, y.fl - 20); }
+      if (isFinale() && S.day <= FIN_STANDOFF && [a, b].includes('shounan') && [a, b].includes('dark')) { A.hp = Math.max(1, A.hp); B.hp = Math.max(1, B.hp); }   // 對峙期間誰也打不倒誰
     }
     const where = PL()[A.loc], na = CH[a].n, nb = CH[b].n;
     if (A.hp <= 0 || B.hp <= 0) {
@@ -1000,12 +1133,35 @@ const G = {
     const b = S.battle; b.sd = S.power >= MAX_P && ch(.3);
     if (b.sd) b.log.unshift('體內的磁場開始失控，細胞在尖叫——自毀境界就在眼前。');
   },
+  // 敵人這回合的行動（招式倍率或 'def' / 'regen' / 'sig'，以及選到的專屬招式）
+  ePick(b) {
+    const eSpChance = b.fl > b.flm * .6 ? .3 : .2;
+    let em = ch(eSpChance) ? 1.3 : pick([1, 1, 1, 'def']);
+    const eRegenC = eCost(COST.regen, b.r), eSpC = eCost(E_SPECIAL, b.r);
+    if (b.hp < 35 && b.hp < b.me && b.fl >= eRegenC && ch(.2)) em = 'regen';   // 血比你少又低於 35 時，兩成機會回血
+    if (em === 1.3 && b.fl < eSpC) em = 1;
+    const sigOpts = sigsOf(b.id).filter(g => b.fl >= eCost(g.cost, b.r) && !(g.type === 'summon' && (b.used.esummon || b.egod)));
+    const sig = sigOpts.length ? pick(sigOpts) : null;
+    if (sig && em !== 'regen' && ch(.25)) em = 'sig';
+    return [em, sig];
+  },
+  // 地獄戰三強第六戰：地獄看穿奧加這回合會不會使出無極震禪
+  foresee() {
+    const b = S.battle;
+    if (!b || !isHg() || S.hg.stage !== 6) return null;
+    if (!b.pre) b.pre = G.ePick(b);
+    return b.pre[0] === 'sig' && b.pre[1] && b.pre[1].n === '無極震禪';
+  },
   fightOptions() {
     const b = S.battle, o = [{k:'atk', t:'強攻', d:'正面硬碰'}, {k:'def', t:'防守反擊', d:'承受減半，伺機回擊'}];
     const t = techOf();
-    if (t && t.summon) { if (!b.used.summon) o.push({k:'summon', t:'召喚' + t.n, d:`每場一次 · 召喚 ${fmtP(S.power)}、血量 100 的地獄戰神並肩作戰；在場時每回合共用流量 −${Math.ceil(GOD_UPKEEP * realmCut(S.realm))}`, hot:1}); }
+    if (t && t.summon) { if (!b.used.summon && !(isHg() && S.hg.godSealed)) o.push({k:'summon', t:'召喚' + t.n, d:`每場一次 · 召喚 ${fmtP(godP())}、血量 100 的地獄戰神並肩作戰；在場時每回合共用流量 −${Math.ceil(GOD_UPKEEP * realmCut(S.realm))}`, hot:1}); }
     else if (t) o.push({k:'tech', t:t.n, d:`威力 ×${techMul()}，自身 −${t.cost || 3}`, hot:1});
     if (S.tech2 && TECH[S.tech2]) o.push({k:'tech2', t:TECH[S.tech2].n, d:`威力 ×${tech2Mul()}，自身 −${TECH[S.tech2].cost || 3}`, hot:1});
+    if (hgSplitOk(b)) o.unshift({k:'hgsplit', t:'地獄分解', d:'雄獅的血量與流量都不到三成 · 分解被削弱的雄獅，逼天道耗盡力量用細胞重組救他，直接跳到第四戰', hot:1});
+    if (S.servantStay && S.servant && !b.used.servant) o.push({k:'servant', t:'召喚從者 ' + S.servant, d:`每場一次 · 召喚 ${fmtP(servantP())}、血量 100 的 ${S.servant} 並肩作戰；可以和地獄戰神同時在場，在場時每回合額外消耗流量`});
+    if (hgZenOk(b)) o.unshift({k:'hgzen', t:'三擊合一無極震禪', d: b.god ? `每場一次 · 看過奧加的無極震禪，地獄與地獄戰神同時使出！威力 ×${HG_ZEN.m}、無視防守，單回合上限 ${HG_ZEN.cap}` : '需要地獄戰神在場', hot: !!b.god, dis: !b.god});
+    if (isHg()) for (const mk of ['hgtaiji', 'hgsword']) { const M = HG_MOVES[mk], left = (b.cd && b.cd[mk] || 0) - (b.round + 1); o.unshift({k: mk, t: M.n + (left > 0 ? `（冷卻 ${left} 回合）` : ''), d: `${M.d}${M.m ? `，威力 ×${M.m}` : ''} · 冷卻 ${HG_CD} 回合`, hot: left <= 0, dis: left > 0}); }
     if (isGojo()) {
       if (b.used.ao && b.used.aka && !b.used.murasaki) o.unshift({k:'murasaki', t:'虛式「茈」', d:`每場一次 · 蒼與赫的融合，威力 ×${GOJO.murasaki.m}，單回合傷害上限提高到 ${GOJO.murasaki.cap}`, hot:1});
       if (!b.used.aka) o.unshift({k:'aka', t:'術式反轉「赫」', d:`每場一次 · 威力 ×${GOJO.aka.m}`, hot:1});
@@ -1023,12 +1179,13 @@ const G = {
       if ((S.fleet.naka || 0) >= NAKA_N) o.push({k:'naka', t:'無盡那珂出來！', d:`${S.fleet.naka} 艘那珂一擁而上 · 威力 ×${nakaMul()}，自身 −2`, hot:1});
       for (const id in SHIPS) if (S.fleet[id] && !b.used['ship_' + id]) o.push({k:'ship:' + id, t:`${SHIPS[id].n}，支援！`, d:`艦娘夥伴${S.fleet[id] > 1 ? ` ×${S.fleet[id]}` : ''} · 每場一次 · 這回合由艦娘掩護，你不受傷害`});
     }
-    if (!['moon', 'duel', 'rebel'].includes(b.after)) o.push({k:'flee', t:'撤退', d:'離開這場戰鬥，對手的傷勢會保留'});
+    if (!['moon', 'duel', 'rebel', 'hg'].includes(b.after)) o.push({k:'flee', t:'撤退', d:'離開這場戰鬥，對手的傷勢會保留'});
     for (const x of o) if (COST[x.k]) { const c = costOf(x.k); x.d += ` · 流量 −${c}`; if (flowOf() < c) { x.dis = 1; x.d += '（不足）'; } }
     return o;
   },
   fightRound(k) {
     const b = S.battle;
+    if (k === 'hgsplit') { if (!hgSplitOk(b)) return; S.hg.split = 1; return G.endBattle(true); }
     if (isFinale() && !['duel', 'rebel'].includes(b.after) && b.round >= FIN_ROUNDS) { b.log.unshift(`${FIN_ROUNDS} 回合打完，雙方各自退開，傷勢保留到下一戰。`); return G.endBattle(false, true); }   // 保險：特殊招式那一回合沒走到下面的檢查
     b.round++;
     if (k === 'flee') { b.log.unshift('你借著電光遁走了。'); return G.endBattle(false, true); }
@@ -1075,9 +1232,22 @@ const G = {
     else if (k === 'tech') { pm = techMul(); selfDmg = techOf().cost || 3; }
     else if (k === 'tech2') { pm = tech2Mul(); selfDmg = TECH[S.tech2].cost || 3; }
     else if (k === 'summon') {
-      if (!techOf() || !techOf().summon || b.used.summon) { b.round--; return; }
-      b.used.summon = 1; b.god = {p: S.power, hp: 100}; pm = 0;
+      if (!techOf() || !techOf().summon || b.used.summon || (isHg() && S.hg.godSealed)) { b.round--; addFlow(costOf('summon')); return; }
+      b.used.summon = 1; b.god = {p: godP(), hp: 100}; b.godN = '地獄戰神'; pm = 0;
       b.log.unshift(`你喚出了地獄戰神！一尊與你同為 ${fmtP(S.power)} 的戰神站到你身旁。`);
+    }
+    else if (k === 'servant') {
+      if (!S.servantStay || !S.servant || b.used.servant) { b.round--; addFlow(costOf(k)); return; }
+      b.used.servant = 1; b.sv = {p: servantP(), hp: 100, n: S.servant}; pm = 0;
+      b.log.unshift(`你舉起手臂：「${S.servant}！」從者回應了你的呼喚，帶著 ${fmtP(servantP())} 的力量站到你身旁。`);
+    }
+    else if (k === 'hgzen') {
+      if (!hgZenOk(b) || !b.god) { b.round--; addFlow(costOf(k)); return; }
+      b.used.hgzen = 1; pm = HG_ZEN.m;
+    }
+    else if (HG_MOVES[k]) {
+      if (!isHg() || ((b.cd && b.cd[k]) || 0) > b.round) { b.round--; addFlow(costOf(k)); return; }
+      (b.cd = b.cd || {})[k] = b.round + HG_CD + 1;   // 用過之後接下來三回合不能再用 pm = k === 'hgsword' ? HG_MOVES.hgsword.m : 0;
     }
     else if (GOJO[k]) {
       if (!isGojo() || b.used[k] || (k === 'murasaki' && !(b.used.ao && b.used.aka))) { b.round--; addFlow(costOf(k)); return; }
@@ -1103,19 +1273,14 @@ const G = {
     }
     // 敵人行動：殺招要流量，血少時可能用細胞重組
     // 流量越多越常出殺招（兩成～三成）；普通攻擊不回流量，只有防守時回一點
-    const eSpChance = b.fl > b.flm * .6 ? .3 : .2;
-    let em = ch(eSpChance) ? 1.3 : pick([1, 1, 1, 'def']);
+    // 第六戰「看穿」：敵人這回合的行動已經先決定好（b.pre），否則現在決定
+    let [em, sig] = b.pre || G.ePick(b); b.pre = null;
     const eRegenC = eCost(COST.regen, b.r), eSpC = eCost(E_SPECIAL, b.r);
-    if (b.hp < 35 && b.hp < b.me && b.fl >= eRegenC && ch(.2)) em = 'regen';   // 血比你少又低於 35 時，兩成機會回血
-    if (em === 1.3 && b.fl < eSpC) em = 1;
-    // 專屬招式
-    const sigOpts = sigsOf(b.id).filter(g => b.fl >= eCost(g.cost, b.r) && !(g.type === 'summon' && (b.used.esummon || b.egod)));
-    const sig = sigOpts.length ? pick(sigOpts) : null;
-    if (sig && em !== 'regen' && ch(.25)) em = 'sig';
     if (em === 'regen') b.fl -= eRegenC; else if (em === 1.3) b.fl -= eSpC; else if (em === 'sig') b.fl -= eCost(sig.cost, b.r); else if (em === 'def') b.fl = Math.min(b.flm, b.fl + 6);
     const eDef = em === 'def', eRegen = em === 'regen', eSig = em === 'sig' ? sig : null, eSummon = !!(eSig && eSig.type === 'summon');
     if (eSummon) { b.used.esummon = 1; b.egod = {p: b.p, hp: 100}; }
     if (eSig) em = eSummon ? 1 : eSig.m;
+    if (eSig && eSig.n === '無極震禪') b.sawZen = 1;   // 第四戰：看過奧加的無極震禪之後，地獄可以使出三擊合一
     const mine = eff(effP(), S.realm) * pm * allyBonus() * (S.intel[b.id] ? 1.1 : 1);
     const theirs = eff(b.p, b.r) * eFactor(b) * (eDef || eRegen ? 1 : em);
     let toE = 18 * Math.pow(mine / theirs, .75) * rnd(.85, 1.15);
@@ -1123,18 +1288,32 @@ const G = {
     const guardP = eff(effP(), S.realm) * Math.max(pm, 1) * allyBonus() * (S.intel[b.id] ? 1.1 : 1);
     let toP = 18 * Math.pow(theirs / guardP, .75) * rnd(.85, 1.15);
     if (def) { toP *= eSig && eSig.type === 'pierce' ? 1 : .45; toE *= .5; }
-    if (eDef) { toE *= .45; toP *= .5; }
+    if (eDef) { toE *= k === 'hgzen' ? 1 : .45; toP *= .5; }
     if (k === 'regen') toE = 0;
     if (eRegen || eSummon) toP = 0;
-    if (k === 'summon') toE = 0;
+    if (k === 'summon' || k === 'servant' || k === 'hgtaiji') toE = 0;
     // 地獄戰神：在場時每回合共用流量；一起攻擊；敵人有四成機會改打戰神
     let godHit = 0, godTook = 0;
-    if (b.god && k !== 'summon') {
+    if (b.god && k !== 'summon' && k !== 'servant') {
       const c = Math.ceil(GOD_UPKEEP * realmCut(S.realm) * sixEyes());
-      if (flowOf() < c) { b.god = null; b.log.unshift('流量撐不住，地獄戰神消散了。'); }
+      if (flowOf() < c) { b.god = null; b.log.unshift(`流量撐不住，${b.godN || '地獄戰神'}消散了。`); }
       else addFlow(-c);
     }
-    if (b.god) godHit = Math.min(40, 18 * Math.pow(eff(b.god.p * flowFactor(), S.realm) / eff(b.p, b.r), .75) * rnd(.85, 1.15));
+    if (b.god) godHit = k === 'hgzen' ? Math.min(HG_ZEN.godCap, 18 * HG_ZEN.m * Math.pow(eff(b.god.p * flowFactor(), S.realm) / eff(b.p, b.r), .75) * rnd(.85, 1.15)) : Math.min(40, 18 * Math.pow(eff(b.god.p * flowFactor(), S.realm) / eff(b.p, b.r), .75) * rnd(.85, 1.15));
+    // 從者：與地獄戰神一樣共用流量、一起攻擊
+    let svHit = 0, svTook = 0;
+    if (b.sv && k !== 'servant') {
+      const c = Math.ceil(GOD_UPKEEP * realmCut(S.realm) * sixEyes());
+      if (flowOf() < c) { b.log.unshift(`流量撐不住，${b.sv.n}消散了。`); b.sv = null; } else addFlow(-c);
+    }
+    if (b.sv) svHit = Math.min(40, 18 * Math.pow(eff(b.sv.p * flowFactor(), S.realm) / eff(b.p, b.r), .75) * rnd(.85, 1.15));
+    // 白首男、白次男看到地獄戰神與英靈同時在場 → 直接召喚兩個二重戰神（不耗流量）
+    if (DUO_FOES.includes(b.id) && b.god && b.sv && !b.used.duo) {
+      b.used.duo = 1; b.duo = [{p: b.p, hp: 100}, {p: b.p, hp: 100}];
+      b.log.unshift(`${b.n}看見地獄戰神與英靈${b.sv.n}並肩而立，冷笑一聲：「這種把戲，我也會。」兩尊二重戰神同時從他身後站了起來！`);
+    }
+    let duoHit = 0, duoTook = 0;
+    if (b.duo) for (const d of b.duo) d.hit = Math.min(40, 18 * Math.pow(eff(d.p * eFactor(b), b.r) / guardP, .75) * rnd(.85, 1.15)) * bsTake() * (def ? .45 : 1), duoHit += d.hit;
     let egodHit = 0, egodTook = 0;
     if (b.egod && !eSummon) {
       const c = eCost(GOD_UPKEEP, b.r);
@@ -1142,22 +1321,48 @@ const G = {
     }
     if (b.egod) egodHit = Math.min(40, 18 * Math.pow(eff(b.egod.p * eFactor(b), b.r) / guardP, .75) * rnd(.85, 1.15)) * bsTake() * (def ? .45 : 1);
     // 臨時隊友（例如幫秋天的黑暗）：每回合一起打你，流量夠時有兩成五機會用他的專屬招式
-    let mateHit = 0, mateTook = 0, mateSig = null;
-    if (b.mate) {
-      const M = b.mate, ms = sigsOf(M.id).filter(g => g.type !== 'summon' && M.fl >= eCost(g.cost, M.r));
-      let mm = 1;
-      if (ms.length && ch(.25)) { mateSig = pick(ms); M.fl -= eCost(mateSig.cost, M.r); mm = mateSig.type === 'direct' ? 1 : mateSig.m; }
-      mateHit = (mateSig && mateSig.type === 'direct' ? DIRECT_DMG : Math.min(45, 18 * Math.pow(eff(M.p, M.r) * ratioFactor(M.fl, M.flm) * mm / guardP, .75) * rnd(.85, 1.15))) * bsTake() * (def && !(mateSig && /pierce|direct/.test(mateSig.type || '')) ? .45 : 1);
+    // 助陣的敵人可以有兩位（b.mate、b.mate2），例如「地獄戰三強」第一戰
+    let mateHit = 0, mugenMates = false;
+    const MK = ['mate', 'mate2'].filter(x => b[x]), mInfo = {};
+    for (const key of MK) {
+      const M = b[key], ms = sigsOf(M.sigOf || M.id).filter(g => g.type !== 'summon' && M.fl >= eCost(g.cost, M.r));
+      let mm = 1, sig = null;
+      if (ms.length && ch(.25)) { sig = pick(ms); M.fl -= eCost(sig.cost, M.r); mm = sig.type === 'direct' ? 1 : sig.m; }
+      let h = (sig && sig.type === 'direct' ? DIRECT_DMG : Math.min(45, 18 * Math.pow(eff(M.p, M.r) * ratioFactor(M.fl, M.flm) * mm / guardP, .75) * rnd(.85, 1.15))) * bsTake() * (def && !(sig && /pierce|direct/.test(sig.type || '')) ? .45 : 1);
+      if (isGojo() && M.p < MUGEN_P && h > 0) { h = 0; mugenMates = true; }
+      mInfo[key] = {hit: h, took: 0, sig}; mateHit += h;
     }
     // 無下限：來自 75 萬匹以下的攻擊（敵人本身、敵方戰神、助陣隊友）完全碰不到你
-    const mugenMain = isGojo() && b.p < MUGEN_P, mugenGod = isGojo() && b.egod && b.egod.p < MUGEN_P, mugenMate = isGojo() && b.mate && b.mate.p < MUGEN_P;
-    const mugenAny = (mugenMain && (toP > 0 || eSig)) || (mugenGod && egodHit > 0) || (mugenMate && mateHit > 0);
-    let enemyHit = (mugenMain ? 0 : (eSig && eSig.type === 'direct' ? DIRECT_DMG : Math.min(45, toP)) * bsTake()) + (mugenGod ? 0 : egodHit) + (mugenMate ? 0 : mateHit);
+    const mugenMain = isGojo() && b.p < MUGEN_P, mugenGod = isGojo() && b.egod && b.egod.p < MUGEN_P;
+    const mugenAny = (mugenMain && (toP > 0 || eSig)) || (mugenGod && egodHit > 0) || mugenMates;
+    let enemyHit = (mugenMain ? 0 : (eSig && eSig.type === 'direct' ? DIRECT_DMG : Math.min(45, toP)) * bsTake()) + (mugenGod ? 0 : egodHit) + (mugenMain ? 0 : duoHit) + mateHit;
     if (b.god && enemyHit > 0 && ch(.4)) { godTook = enemyHit; b.god.hp = Math.max(0, b.god.hp - enemyHit); enemyHit = 0; }
+    else if (b.sv && enemyHit > 0 && ch(.4)) { svTook = enemyHit; b.sv.hp = Math.max(0, b.sv.hp - enemyHit); enemyHit = 0; }
     enemyHit *= (b.bd || 1);   // 敵方 Buff（最終戰的白次男）
-    toE = (Math.min(k === 'murasaki' ? GOJO.murasaki.cap : 45, toE) + allyHit + godHit) * bsDeal() * (b.bt || 1); toP = enemyHit + selfDmg;
+    toE = (Math.min(k === 'murasaki' ? GOJO.murasaki.cap : k === 'hgzen' ? HG_ZEN.cap : 45, toE) + allyHit + godHit + svHit) * bsDeal() * (b.bt || 1);
+    // 爆擊／閃避：你的攻擊可能爆擊（×1.2）或被閃開；對手的攻擊也一樣
+    const eDodge = toE > 0 && ch(eDodgeP(b.r)), pCrit = !eDodge && toE > 0 && ch(critP());
+    if (eDodge) toE = 0; else if (pCrit) toE *= CRIT_MUL;
+    const pDodge = enemyHit > 0 && ch(dodgeP()), eCrit = !pDodge && enemyHit > 0 && ch(eCritP(b.r));
+    if (pDodge) enemyHit = 0; else if (eCrit) enemyHit *= CRIT_MUL;
+    // 太極地獄拳：這回合的傷害全部反彈給出手的人
+    let taijiT = '';
+    if (k === 'hgtaiji' && enemyHit > 0) {
+      const raw = Object.values(mInfo).reduce((a, x) => a + x.hit, 0), f = (eCrit ? CRIT_MUL : 1);
+      let mainBack = enemyHit;
+      for (const key of MK) { const back = mInfo[key].hit * f; b[key].hp = Math.max(0, b[key].hp - back); mainBack -= back; mInfo[key].hit = 0; taijiT += `${b[key].n} ${Math.round(back)}、`; }
+      mainBack = Math.max(0, mainBack); b.hp = Math.max(0, b.hp - mainBack);
+      taijiT = `太極地獄拳把 ${Math.round(enemyHit)} 點傷害全部反彈回去（${b.n} ${Math.round(mainBack)}${taijiT ? '、' + taijiT.slice(0, -1) : ''}）`;
+      enemyHit = 0;
+    }
+    const cdT = [pCrit && '你爆擊了！', eDodge && `${b.n}閃開了你的攻擊`, eCrit && `${b.n}爆擊！`, pDodge && '你閃開了對手的攻擊'].filter(Boolean).join('，');
+    toP = enemyHit + selfDmg;
     if (b.egod && toE > 0 && ch(.4)) { egodTook = toE; b.egod.hp = Math.max(0, b.egod.hp - toE); toE = 0; }
-    if (b.mate && toE > 0 && ch(.4)) { mateTook = toE; b.mate.hp = Math.max(0, b.mate.hp - toE); toE = 0; }   // 你的攻擊有四成機會打到隊友身上   // 你的攻擊有四成機會被敵方戰神擋下
+    else if (b.duo && b.duo.length && toE > 0 && ch(.5)) { const d = pick(b.duo); d.took = toE; duoTook += toE; d.hp = Math.max(0, d.hp - toE); toE = 0; }
+    // 地獄輪迴劍：同樣的傷害打在所有敵人身上（不會被助陣的人擋下）
+    let swordT = '';
+    if (k === 'hgsword' && toE > 0) { for (const key of MK) { b[key].hp = Math.max(0, b[key].hp - toE); } if (MK.length) swordT = `地獄輪迴劍同時斬中${MK.map(x => b[x].n).join('、')}，各造成 ${Math.round(toE)}`; }
+    else if (MK.length && toE > 0 && ch(.4)) { const key = pick(MK); mInfo[key].took = toE; b[key].hp = Math.max(0, b[key].hp - toE); toE = 0; }   // 你的攻擊有四成機會打到隊友身上   // 你的攻擊有四成機會被敵方戰神擋下
     if (k === 'regen' && !(eSig && eSig.type === 'pierce')) toP *= regenGuard(S.realm);   // 細胞重組那回合的減傷（在傷害上限之後計算）
     if (eRegen) toE *= regenGuard(b.r);
     const support = k.startsWith('ship:') || k.startsWith('ally:');   // 支援類攻擊：同伴／艦娘頂在前面，這回合你不受任何傷害
@@ -1167,22 +1372,39 @@ const G = {
     if (eRegen) b.hp = Math.min(100, b.hp + regenHeal(b.r));
     if (eSig && eSig.type === 'heal') b.hp = Math.min(100, b.hp + 20);
     if (eSig && eSig.type === 'drain' && !mugenMain) addFlow(-20);
-    const myT = {atk:'你全力強攻', def:'你架起防禦', tech:`你使出「${techOf() ? techOf().n : ''}」`, tech2:`你使出「${S.tech2 && TECH[S.tech2] ? TECH[S.tech2].n : ''}」`, summon:'你把力量灌進召喚陣', custom:`你使出自創的「${S.custom ? S.custom.n : ''}」`, limit:'你解放了極限', regen:`你用細胞重組修復身體（+${regenHeal(S.realm)}）`, fleet:'你大喊「無盡艦隊出來！」，整支艦隊從海平線上一字排開', naka:`你大喊「無盡那珂出來！」，${S.fleet ? S.fleet.naka : 0} 艘那珂從四面八方衝出`, ao:'術式順轉「蒼」——空間被你往一點吸過去', aka:'術式反轉「赫」——無限的斥力把一切彈飛', murasaki:'虛式「茈」——蒼與赫撞在一起，假想的質量直線貫穿戰場'}[k] || (k.startsWith('ship:') ? `${SHIPS[k.slice(5)].n}從海上開砲支援` : `${CH[k.slice(5)] ? CH[k.slice(5)].n : '同伴'}從旁殺出`);
+    const myT = {atk:'你全力強攻', def:'你架起防禦', tech:`你使出「${techOf() ? techOf().n : ''}」`, tech2:`你使出「${S.tech2 && TECH[S.tech2] ? TECH[S.tech2].n : ''}」`, servant:`你召喚了從者${S.servant || ''}`, summon:'你把力量灌進召喚陣', custom:`你使出自創的「${S.custom ? S.custom.n : ''}」`, limit:'你解放了極限', regen:`你用細胞重組修復身體（+${regenHeal(S.realm)}）`, fleet:'你大喊「無盡艦隊出來！」，整支艦隊從海平線上一字排開', naka:`你大喊「無盡那珂出來！」，${S.fleet ? S.fleet.naka : 0} 艘那珂從四面八方衝出`, ao:'術式順轉「蒼」——空間被你往一點吸過去', hgzen:'「三擊合一無極震禪！」地獄與地獄戰神同時使出奧加的無極震禪', hgsword:'你拔出地獄輪迴劍，一劍掃過所有敵人', hgtaiji:'你架起太極地獄拳，以柔化剛', aka:'術式反轉「赫」——無限的斥力把一切彈飛', murasaki:'虛式「茈」——蒼與赫撞在一起，假想的質量直線貫穿戰場'}[k] || (k.startsWith('ship:') ? `${SHIPS[k.slice(5)].n}從海上開砲支援` : `${CH[k.slice(5)] ? CH[k.slice(5)].n : '同伴'}從旁殺出`);
     const enT = eSummon ? `${b.n}召喚出地獄戰神` : eSig ? `${b.n}使出「${eSig.n}」${eSig.type && eSig.type !== 'mul' ? '（' + SIG_DESC[eSig.type] + '）' : ''}` : eRegen ? `${b.n}用細胞重組回復（+${regenHeal(b.r)}）` : eDef ? `${b.n}採取守勢` : em > 1 ? `${b.n}使出殺招` : `${b.n}反擊`;
-    const godT = godHit ? `地獄戰神一起出手${godTook ? `並替你擋下 ${Math.round(godTook)} 點` : ''}（戰神血量 ${Math.round(b.god ? b.god.hp : 0)}）。` : '';
-    b.log.unshift(`第${b.round}回合：${myT}，${enT}。造成 ${Math.round(toE)}，承受 ${Math.round(toP)}${support ? '（支援掩護，未受傷害）' : ''}${mugenAny ? '（無下限：75 萬匹以下的攻擊碰不到你）' : ''}。${godT}`);
-    if (b.god && b.god.hp <= 0) { b.god = null; b.log.unshift('地獄戰神被擊倒，消失了。'); }
+    const godT = godHit ? `${b.godN || '地獄戰神'}一起出手${godTook ? `並替你擋下 ${Math.round(godTook)} 點` : ''}（${b.godN === '地獄戰神' || !b.godN ? '戰神' : b.godN}血量 ${Math.round(b.god ? b.god.hp : 0)}）。` : '';
+    b.log.unshift(`第${b.round}回合：${myT}，${enT}。造成 ${Math.round(toE)}，承受 ${Math.round(toP)}${support ? '（支援掩護，未受傷害）' : ''}${mugenAny ? '（無下限：75 萬匹以下的攻擊碰不到你）' : ''}${cdT ? `【${cdT}】` : ''}。${taijiT ? taijiT + '。' : ''}${swordT ? swordT + '。' : ''}${godT}`);
+    if (b.god && b.god.hp <= 0) { b.god = null; b.log.unshift(`${b.godN || '地獄戰神'}被擊倒，消失了。`); }
+    if (svHit || svTook) b.log.unshift(`${b.sv ? b.sv.n : '從者'}一起出手${svTook ? `並替你擋下 ${Math.round(svTook)} 點` : ''}（${b.sv ? b.sv.n : '從者'}血量 ${Math.round(b.sv ? b.sv.hp : 0)}）。`);
+    if (b.sv && b.sv.hp <= 0) { b.log.unshift(`${b.sv.n}被擊倒，回到了英靈座。`); b.sv = null; }
+    const duoShown = pDodge || k === 'hgtaiji' || support ? 0 : duoHit;
+    if (b.duo && (duoShown || duoTook)) b.log.unshift(`兩尊二重戰神${duoShown ? `一起攻擊你造成 ${Math.round(duoShown)}` : ''}${duoShown && duoTook ? '，' : ''}${duoTook ? `替${b.n}擋下 ${Math.round(duoTook)} 點` : ''}（血量 ${b.duo.map(d => Math.round(d.hp)).join(' / ')}）。`);
+    if (b.duo) { const before = b.duo.length; b.duo = b.duo.filter(d => d.hp > 0); if (b.duo.length < before) b.log.unshift(`一尊二重戰神被你擊倒了${b.duo.length ? '，還剩一尊' : '，兩尊都倒下了'}。`); if (!b.duo.length) b.duo = null; }
     if (egodHit || egodTook) b.log.unshift(`${b.n}的地獄戰神${egodHit ? `攻擊你造成 ${Math.round(egodHit)}` : ''}${egodHit && egodTook ? '，' : ''}${egodTook ? `替他擋下 ${Math.round(egodTook)} 點` : ''}（戰神血量 ${Math.round(b.egod ? b.egod.hp : 0)}）。`);
     if (b.egod && b.egod.hp <= 0) { b.egod = null; b.log.unshift(`${b.n}的地獄戰神被你擊倒了。`); }
-    if (b.mate && (mateHit || mateTook)) b.log.unshift(`${b.mate.n}${mateSig ? `使出「${mateSig.n}」` : '出手'}${mateHit ? `，承受的傷害中有 ${Math.round(mateHit)} 來自他` : ''}${mateTook ? `，替${b.n}擋下 ${Math.round(mateTook)}` : ''}（${b.mate.n}血量 ${Math.round(b.mate.hp)}）。`);
-    if (b.mate && b.mate.hp <= 0) {
-      const M = b.mate, nm = S.npc[M.id]; nm.hp = 0; nm.fl = Math.max(0, Math.round(M.fl)); nm.alive = false; b.mate = null;
-      b.log.unshift(`${M.n}倒下了，退出亂鬥。`); log(`在與${b.n}的戰鬥中擊倒了趕來助陣的${M.n}，${M.n}退出亂鬥。`, true);
-      if (isBashen()) S.kills = (S.kills || 0) + 1;
+    for (const key of MK) {
+      const M = b[key], I = mInfo[key];
+      if (I.hit || I.took) b.log.unshift(`${M.n}${I.sig ? `使出「${I.sig.n}」` : '出手'}${I.hit ? `，承受的傷害中有 ${Math.round(I.hit)} 來自他` : ''}${I.took ? `，替${b.n}擋下 ${Math.round(I.took)}` : ''}（${M.n}血量 ${Math.round(M.hp)}）。`);
+      if (M.hp <= 0) {
+        const nm = S.npc[M.id]; if (nm) { nm.hp = 0; nm.fl = Math.max(0, Math.round(M.fl)); nm.alive = false; } b[key] = null;
+        if (S.flags.hg) { b.log.unshift(`${M.n}倒下了。`); continue; }
+        b.log.unshift(`${M.n}倒下了，退出亂鬥。`); log(`在與${b.n}的戰鬥中擊倒了趕來助陣的${M.n}，${M.n}退出亂鬥。`, true);
+        if (isBashen()) S.kills = (S.kills || 0) + 1;
+      }
+    }
+    // 地獄戰三強第四戰：奧加倒下時限一次復活（血量 30），反擊地獄 50 點傷害，並永久封印地獄戰神
+    if (b.hp <= 0 && isHg() && S.hg.stage === 4 && !S.hg.orcaRev) {
+      S.hg.orcaRev = 1; S.hg.godSealed = 1; b.hp = 30; b.me = Math.max(0, b.me - 50);
+      if (b.god) b.god = null;
+      b.log.unshift('奧加倒下了——下一秒，他的磁場從地底炸開。奧加重新站了起來（血量 30），一拳把你打飛（你受到 50 傷害）。地獄戰神被他的磁場封印，再也召喚不出來了。');
+      log('第四戰：奧加復活，地獄戰神遭到永久封印。', true);
     }
     if (b.hp <= 0) return G.endBattle(true);
     if (b.me <= 0) return G.endBattle(false);
-    if (!['duel', 'rebel'].includes(b.after) && b.round >= (isFinale() ? FIN_ROUNDS : 10)) {   // 單挑白次男不受回合限制
+    if (b.after === 'hg' && S.hg.stage === 1 && b.round >= HG_ROUNDS1) return G.endBattle(false, true);   // 第一戰：撐過三回合
+    if (!['duel', 'rebel', 'hg'].includes(b.after) && b.round >= (isFinale() ? FIN_ROUNDS : 10)) {   // 單挑白次男不受回合限制
  b.log.unshift(isFinale() ? `${FIN_ROUNDS} 回合打完，雙方各自退開，傷勢保留到下一戰。` : '雙方都打不下去了，各自退開。'); return G.endBattle(false, true); }
     G.rollSd();
   },
@@ -1190,7 +1412,8 @@ const G = {
     const b = S.battle; S.st.health = clamp(Math.round(S.st.health - (50 + S.st.health / 2 - b.me)));
     const n = S.npc && S.npc[b.id];
     if (n) { n.hp = Math.max(0, Math.round(b.hp)); n.fl = Math.max(0, Math.round(b.fl)); }
-    if (b.mate && S.npc[b.mate.id]) { const nm = S.npc[b.mate.id]; nm.hp = Math.max(0, Math.round(b.mate.hp)); nm.fl = Math.max(0, Math.round(b.mate.fl)); }   // 助陣隊友的傷勢也會保留   // 對手的血量與流量不會回滿
+    for (const M of [b.mate, b.mate2]) if (M && S.npc[M.id]) { const nm = S.npc[M.id]; nm.hp = Math.max(0, Math.round(M.hp)); nm.fl = Math.max(0, Math.round(M.fl)); }   // 助陣隊友的傷勢也會保留   // 對手的血量與流量不會回滿
+    if (b.after === 'hg') { S.battle.done = 1; return G.hgNext(win, draw); }   // 地獄戰三強：連戰
     if (b.after === 'rebel') {   // 叛亂：對上白首男和滿流量的海虎，不論勝敗直接進入結局
       S.battle.done = 1;
       return G.end(win ? 'rebelwin' : 'rebellose');
@@ -1245,6 +1468,10 @@ const G = {
       finlead: ['天國統領', `藍夢公司與次男陣營全部倒下。白首男戰敗後心臟的傷再也撐不住，他把天國交到你手上。這一天起，你代替白首男，成為天國的統領。`],
       rebelwin: ['天國新主', `白首男倒在你腳邊。${G.alive('tiger') ? '海虎看了你很久，最後收起拳頭，轉身離開。' : '連海虎也倒下了。'}沒有人再敢說一句話——你踩著天國的舊主，成為天國之主。`],
       rebellose: ['叛徒之末', `你向白首男舉起了拳頭，卻倒在白首男與海虎的面前。天國的史冊上，你的名字只剩下兩個字：叛徒。`],
+      hgwin: ['地獄不滅', `只剩 30 萬匹的地獄，打倒了 90 萬匹的藍夢。雄獅、天道、奧加、藍夢——天國的大門前，地獄一個人站到了最後。`],
+      hgfall: ['地獄長眠', `連戰之中，地獄終於倒下。天國的大門前，再也沒有人守著。`],
+      hgdignity: ['尊嚴一戰', `敗給藍夢之後，只剩 3 萬匹的地獄與同樣只剩 3 萬匹的奧加打完了最後一戰。地獄贏了——他守住了天國最後的尊嚴。`],
+      hgdignitylose: ['地獄落幕', `敗給藍夢之後，地獄連最後的尊嚴一戰也輸給了奧加。他閉上眼睛，嘴角卻帶著笑：這一路，已經沒有遺憾了。`],
       gojodead: ['被斬開的最強', `你剛轉過頭，那句「也就是說，是五條悟贏了」還沒說完，世界就被一道看不見的斬擊從中間切開。詛咒天王的最終反撲，落在了你最放鬆的那一瞬間。你倒在新宿的廢墟裡，時年二十歲。`],
       duelwin: ['一人終戰', `所有人停手看著你們。最後一拳落下時，白次男倒在你腳邊。藍夢收起笑容，帶著藍夢公司撤出戰場。海虎II的最終戰，被你一個人結束了。`],
       dueltiger: ['海虎終戰', `你沒能打倒白次男，但他的${S.battle && S.battle.hp <= 50 ? '身體' : '磁場'}已經被你耗掉一半。你倒下的那一刻，一道光劈開天空——海虎白軍浪接過你的位置，一拳打倒了白次男。`],
@@ -1261,7 +1488,7 @@ const G = {
       sick: ['早逝', '身體沒能撐過這一年。'],
       durian: ['葬身次男道', '亞馬遜的山洞裡多了一具骸骨，身邊堆滿了榴槤殼和斷掉的爆破鉗。後來的人經過洞口，都會放下一顆榴槤。'],
     }[kind];
-    if (S.title && /win|dead|selfdestruct|moon|duel|fin|rebel/.test(kind)) T[1] = `「${S.title}」${S.name}——` + T[1];
+    if (S.title && /win|dead|selfdestruct|moon|duel|fin|rebel|hg/.test(kind)) T[1] = `「${S.title}」${S.name}——` + T[1];
     S.ending = {kind, title: T[0], text: T[1], power: S.power, age: S.age};
     S.phase = 'end';
     log(`結局「${T[0]}」：${T[1]}`, true);
@@ -1290,7 +1517,7 @@ function status() {
   const tier = [...G.TIERS].reverse().find(t => s.power >= t[0]);
   const pwText = s.awake === 2 ? G.fmtP(s.power) : s.awake === 1 ? Math.round(s.volt) + ' 伏特' : '未覺醒';
   const season = s.flags && s.flags.slow ? ' · ' + G.SEASON[s.q || 0] : '';
-  const when = s.phase === 'moon' || (s.phase === 'battle' && s.battle && s.battle.after === 'moon') ? '月球決鬥' : s.phase === 'war' || s.phase === 'battle' ? `${G.isFinale() ? `最終戰 第 ${s.day} 天` : `亂鬥 第 ${s.day}/${G.WAR_DAYS} 天`} · ${G.PL()[s.loc] || ''}` : `${s.age} 歲${season}`;
+  const when = s.flags && s.flags.hg ? `地獄戰三強${s.hg && s.hg.stage ? ` · ${G.HG[s.hg.stage].n.split('：')[0]}` : ''}` : s.phase === 'moon' || (s.phase === 'battle' && s.battle && s.battle.after === 'moon') ? '月球決鬥' : s.phase === 'war' || s.phase === 'battle' ? `${G.isFinale() ? `最終戰 第 ${s.day} 天` : `亂鬥 第 ${s.day}/${G.WAR_DAYS} 天`} · ${G.PL()[s.loc] || ''}` : `${s.age} 歲${season}`;
   $('status').innerHTML = `
     <div class="who"><h2>${s.title ? `<small style="display:block;font-size:14px;color:var(--tiger)">「${esc(s.title)}」</small>` : ''}${esc(s.name)}</h2><span>${G.ORIGINS[s.origin].n} · ${when}${s.fac ? ' · ' + G.FAC[s.fac].n : ''}</span><button class="rs" style="margin-left:auto">重新投胎</button></div>
     <div class="pw">${pwText}</div>
@@ -1318,18 +1545,33 @@ const fbar = (label, v, m) => { const pct = Math.max(0, Math.min(100, v / m * 10
 const btn = (k, t, d, hot, dis) => `<button class="ch${hot ? ' hot' : ''}" data-k="${esc(k)}"${dis ? ' disabled' : ''}><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</button>`;
 const res = () => S() && S().res ? `<div class="res">${esc(S().res)}</div>` : '';
 
+// 戰鬥結束的確認畫面（勝利或失敗都先停在這裡，按「繼續」才往下走）
+let battleDone = null;
+function battleDoneCard(c) {
+  const b = battleDone, win = b.hp <= 0, lose = !win && b.me <= 0, flee = !win && !lose && /遁走/.test(b.log[0] || '');
+  const head = win ? '勝利！' : lose ? '落敗……' : flee ? '撤退' : '戰鬥結束';
+  const sub = win ? `你打倒了${b.n}。` : lose ? `你倒在${b.n}面前。` : flee ? `你離開了與${b.n}的戰鬥。` : b.after === 'hg' ? '你撐過了三強的圍攻。' : `你與${b.n}各自退開。`;
+  c.innerHTML = `<h3 style="color:${win ? '#1e7b4f' : lose ? '#b03a2e' : 'inherit'}">${head}</h3>
+    <div class="body">${esc(sub)}</div>
+    <div class="fight"><div><small>你</small><div class="hp me"><i style="width:${Math.max(0, b.me)}%"></i></div><small>${Math.max(0, Math.round(b.me))}</small></div>
+      <div><small>${esc(b.n)}</small><div class="hp"><i style="width:${Math.max(0, b.hp)}%"></i></div><small>${Math.max(0, Math.round(b.hp))}</small></div></div>
+    <div class="blog">${b.log.slice(0, 4).map(x => `<p>${esc(x)}</p>`).join('')}</div>
+    <div class="choices">${btn('bd:ok', '繼續', '', 1)}</div>`;
+}
 function card() {
   const s = S(), c = $('card');
+  if (battleDone) return battleDoneCard(c);
   if (!s) {
     c.innerHTML = `<h3>投胎</h3><div class="body">在磁場強者輩出的年代出生。八歲到二十歲修練、覺醒、拜師，突破破星時還能自創招式，二十歲踏入強者之戰。</div>
       <div class="field"><label for="nm">名字</label><input id="nm" maxlength="12" placeholder="無名" autocomplete="off" value="${esc(nameDraft)}"></div>
       <label class="sw"><input type="checkbox" id="hard"${hardDraft ? ' checked' : ''}${finDraft ? ' disabled' : ''}><span><b>無敵大賤人</b><small>開啟後，強者之戰會有神秘的七大強者亂入。極難。</small></span></label>
       <label class="sw"><input type="checkbox" id="solo"${soloDraft ? ' checked' : ''}${finDraft ? ' disabled' : ''}><span><b>憑一人之力，打倒整個世界</b><small>開啟後，進入強者之戰時你自成一個陣營，其他所有陣營永久同盟，一起對付你。不能拉攏同伴，也不能結盟。</small></span></label>
       <label class="sw slow"><input type="checkbox" id="slow"${slowDraft ? ' checked' : ''}${finDraft ? ' disabled' : ''}><span><b>慢慢來</b><small>開啟後，成長期每回合只過三個月（春夏秋冬），每季的成長是一般模式的二分之一，可以更細地安排修練。</small></span></label>
+      <div class="choices" style="margin:6px 0 10px">${btn('hg:start', '模式：地獄戰三強', '沒有養成也沒有強者之戰。操控地獄連戰雄獅、天道、奧加，最後對上藍夢。點下去就直接開始。', 1)}</div>
       <label class="sw fin"><input type="checkbox" id="fin"${finDraft ? ' checked' : ''}><span><b>海虎II 最終戰</b><small>養成照常，二十歲強制加入天國，投入天國、藍夢公司、次男陣營在四個戰區的最終決戰。沒有天數限制，每場戰鬥最多五回合。開啟後其他開關一律關閉。</small></span></label>
       <div class="body">點一個出身，就從那裡開始這一生：</div>
-      <div class="choices">${Object.entries(G.ORIGINS).map(([k, o]) => btn('o:' + k, o.n, o.d)).join('')}</div>
-      <div class="choices">${btn('o:' + pick(Object.keys(G.ORIGINS)), '隨機出身', '交給命運', 1)}</div>`;
+      <div class="choices">${Object.entries(G.ORIGINS).filter(([k, o]) => !o.hidden).map(([k, o]) => btn('o:' + k, o.n, o.d)).join('')}</div>
+      <div class="choices">${btn('o:' + pick(Object.keys(G.ORIGINS).filter(k => !G.ORIGINS[k].hidden)), '隨機出身', '交給命運', 1)}</div>`;
     return;
   }
   if (s.heartPending && s.phase === 'war') {
@@ -1344,6 +1586,13 @@ function card() {
       <div class="body" style="margin-top:12px">力量超過五十萬匹之後，你的名字開始在強者之間流傳。人們會怎麼稱呼你？</div>
       <div class="field"><label for="tt">稱號（最多 10 字）</label><input id="tt" maxlength="10" placeholder="例如：怒海之虎" autocomplete="off" value="${esc(titleDraft)}"></div>
       <div class="choices">${btn('title', '就這麼叫我', '留空會變成「無名的強者」', 1)}</div>`;
+    return;
+  }
+  if (s.phase === 'hg') {
+    const nx = G.HG[s.hg.next];
+    c.innerHTML = `<h3>地獄戰三強</h3>${res()}<div class="body" style="margin-top:12px"><b>${esc(nx.n)}</b><br>${esc(nx.d)}</div>
+      <p class="hint">地獄目前：血量 ${Math.round(s.hg.next < 6 && s.hg.me != null ? s.hg.me : s.hg.next === 6 ? 70 : 100)} · 流量 ${Math.round(s.flow)}/${G.flowMax()}${s.hg.next === 6 ? ' · 尊嚴一戰重新站起來：血量 70，流量至少回到四分之一' : ''}</p>
+      <div class="choices">${btn('hg:go', '進入' + nx.n.split('：')[0], '', 1)}</div>`;
     return;
   }
   if (s.phase === 'airport') {
@@ -1372,8 +1621,9 @@ function card() {
     const rel = id => { const f = G.FOF(id); return f === s.fac ? ['同陣營', 'ok'] : G.pacted(s.fac, f) ? ['結盟中', 'ok'] : ['敵對', 'bad']; };
     const map = Object.entries(G.PL()).map(([k, nm]) => {
       const ids = G.here(k), vis = G.visible(k), foes = ids.filter(id => G.hostile(s.fac, G.FOF(id))).length;
-      return `<button class="ct${k === s.loc ? ' me' : ''}" data-k="a:move:${k}"${k === s.loc ? ' disabled' : ''}>
-        <b>${nm}${k === s.loc ? '（你在這裡）' : ''}</b>${G.isFinale() ? `<small style="display:block">開戰時：${G.ZONE_D[k]}</small>` : ''}<small>${ids.length} 人${foes ? ` · 敵 ${foes}` : ''}</small>
+      const moonLock = G.isFinale() && k === 'z5' && !G.canMoon();
+      return `<button class="ct${k === s.loc ? ' me' : ''}" data-k="a:move:${k}"${k === s.loc || moonLock ? ' disabled' : ''}>
+        <b>${nm}${k === s.loc ? '（你在這裡）' : ''}</b>${G.isFinale() ? `<small style="display:block">開戰時：${G.ZONE_D[k]}${moonLock ? '（99 萬匹以上才上得去）' : ''}</small>` : ''}<small>${ids.length} 人${foes ? ` · 敵 ${foes}` : ''}</small>
         ${vis && ids.length ? `<em>${ids.map(id => esc(G.CH[id].n)).join('、')}</em>` : ''}</button>`;
     }).join('');
     const people = here.length ? here.map(id => {
@@ -1404,7 +1654,7 @@ function card() {
       return;
     }
     c.innerHTML = `<h3>${fin ? `最終戰 第 ${s.day} 天` : `亂鬥 第 ${s.day}/${G.WAR_DAYS} 天`} · ${G.PL()[s.loc]}</h3>${res()}
-      <p class="hint" style="margin-top:10px">${fin ? `沒有天數限制，但每場戰鬥最多 ${G.FIN_ROUNDS} 回合，打不完就各自退開。打倒藍夢公司與次男陣營的所有人，天國就贏了。${G.alive('tiger') ? '海虎已經在戰場上。' : ''}` : `第 ${G.WAR_DAYS} 天結束時，99 萬匹以上的人上月球決鬥，未滿 99 萬匹直接落敗。`}你現在 ${G.fmtP(s.power)}。</p>
+      <p class="hint" style="margin-top:10px">${fin ? `沒有天數限制，但每場戰鬥最多 ${G.FIN_ROUNDS} 回合，打不完就各自退開。打倒藍夢公司與次男陣營的所有人，天國就贏了。${s.fin && s.fin.tigerCame ? '海虎已經從月球下來，加入了戰場。' : ''}` : `第 ${G.WAR_DAYS} 天結束時，99 萬匹以上的人上月球決鬥，未滿 99 萬匹直接落敗。`}你現在 ${G.fmtP(s.power)}。</p>
       <h4 class="sub">${fin ? '戰區（點一個戰區移動過去，花一天）' : '世界地圖（點一洲移動過去，花一天）'}</h4><div class="map${fin ? ' zones' : ''}">${map}</div>
       <h4 class="sub">${G.PL()[s.loc]}的強者</h4>${people}
       <h4 class="sub">今天做什麼</h4><div class="choices">
@@ -1423,13 +1673,14 @@ function card() {
   } else if (s.phase === 'battle') {
     const b = s.battle;
     const esg = G.sigsOf(b.id);
-    c.innerHTML = `<h3>對決：${esc(b.e)}${esc(b.n)}</h3>${b.after === 'duel' || b.after === 'rebel' ? `<p class="hint">${b.after === 'rebel' ? '叛亂：對上白首男與海虎' : '單挑白次男'}：第 ${b.round + 1} 回合，不限回合、不能撤退，直到一方倒下</p>` : G.isFinale() ? `<p class="hint">最終戰限制：第 ${Math.min(b.round + 1, G.FIN_ROUNDS)} / ${G.FIN_ROUNDS} 回合，打完就各自退開</p>` : ''}${esg.map(g => `<p class="hint">專屬招式：「${g.n}」${G.SIG_DESC[g.type || 'mul']}${g.type === 'summon' || g.type === 'direct' ? '' : `，威力 ×${g.m}`}</p>`).join('')}
+    c.innerHTML = `<h3>對決：${esc(b.e)}${esc(b.n)}</h3><p class="hint">爆擊 ${Math.round(G.critP() * 100)}%・閃避 ${Math.round(G.dodgeP() * 100)}%　｜　對手爆擊 ${Math.round(G.eCritP(b.r) * 100)}%・閃避 ${Math.round(G.eDodgeP(b.r) * 100)}%（爆擊傷害 ×${G.CRIT_MUL}）</p>${b.after === 'hg' && s.hg.stage === 6 ? (G.foresee() ? '<div class="res" style="border-color:#c0392b">👁 看穿：奧加這回合會使出「無極震禪」！</div>' : '<div class="res">👁 看穿：奧加這回合不會使出無極震禪。</div>') : ''}${b.after === 'hg' ? `<p class="hint">${esc(G.HG[s.hg.stage].n)}${s.hg.stage === 1 ? `：撐過三回合（第 ${Math.min(b.round + 1, 3)} / 3 回合）` : '：不能撤退，直到一方倒下'}</p>` : ''}${b.after === 'duel' || b.after === 'rebel' ? `<p class="hint">${b.after === 'rebel' ? '叛亂：對上白首男與海虎' : '單挑白次男'}：第 ${b.round + 1} 回合，不限回合、不能撤退，直到一方倒下</p>` : G.isFinale() ? `<p class="hint">最終戰限制：第 ${Math.min(b.round + 1, G.FIN_ROUNDS)} / ${G.FIN_ROUNDS} 回合，打完就各自退開</p>` : ''}${esg.map(g => `<p class="hint">專屬招式：「${g.n}」${G.SIG_DESC[g.type || 'mul']}${g.type === 'summon' || g.type === 'direct' ? '' : `，威力 ×${g.m}`}</p>`).join('')}
       <div class="fight">
         <div><small>${esc(s.name)}</small><div class="hp me"><i style="width:${b.me}%"></i></div><small>${Math.round(b.me)}</small></div>
         <div><small>${esc(b.n)}</small><div class="hp"><i style="width:${b.hp}%"></i></div><small>${Math.round(b.hp)}</small></div>
       </div>
-      ${b.mate ? `<div class="fight" style="margin-top:-6px"><div></div><div><small>助陣：${esc(b.mate.n)}（${G.fmtP(b.mate.p)}）</small><div class="hp"><i style="width:${b.mate.hp}%"></i></div><small>${Math.round(b.mate.hp)} · 流量 ${Math.round(b.mate.fl)}</small></div></div>` : ''}
-      ${b.god || b.egod ? `<div class="fight" style="margin-top:-6px"><div>${b.god ? `<small>你的地獄戰神（${G.fmtP(b.god.p)}）</small><div class="hp me"><i style="width:${b.god.hp}%"></i></div><small>${Math.round(b.god.hp)}</small>` : ''}</div><div>${b.egod ? `<small>${esc(b.n)}的地獄戰神</small><div class="hp"><i style="width:${b.egod.hp}%"></i></div><small>${Math.round(b.egod.hp)}</small>` : ''}</div></div>` : ''}
+      ${[b.mate, b.mate2].filter(Boolean).map(M => `<div class="fight" style="margin-top:-6px"><div></div><div><small>助陣：${esc(M.n)}（${G.fmtP(M.p)}）</small><div class="hp"><i style="width:${M.hp}%"></i></div><small>${Math.round(M.hp)} · 流量 ${Math.round(M.fl)}</small></div></div>`).join('')}
+      ${b.sv || b.duo ? `<div class="fight" style="margin-top:-6px"><div>${b.sv ? `<small>從者 ${esc(b.sv.n)}（${G.fmtP(b.sv.p)}）</small><div class="hp me"><i style="width:${b.sv.hp}%"></i></div><small>${Math.round(b.sv.hp)}</small>` : ''}</div><div>${b.duo ? b.duo.map(d => `<small>二重戰神（${G.fmtP(d.p)}）</small><div class="hp"><i style="width:${d.hp}%"></i></div><small>${Math.round(d.hp)}</small>`).join('') : ''}</div></div>` : ''}
+      ${b.god || b.egod ? `<div class="fight" style="margin-top:-6px"><div>${b.god ? `<small>你的${esc(b.godN || '地獄戰神')}（${G.fmtP(b.god.p)}）</small><div class="hp me"><i style="width:${b.god.hp}%"></i></div><small>${Math.round(b.god.hp)}</small>` : ''}</div><div>${b.egod ? `<small>${esc(b.n)}的地獄戰神</small><div class="hp"><i style="width:${b.egod.hp}%"></i></div><small>${Math.round(b.egod.hp)}</small>` : ''}</div></div>` : ''}
       ${G.isBashen() ? `<div class="tier">霸者天神（打倒 ${s.kills || 0} 人）：造成傷害 +${Math.round((G.bsDeal() - 1) * 100)}%，受到傷害 −${Math.round((1 - G.bsTake()) * 100)}%</div>` : ''}
       <div class="fight" style="margin-top:-6px">
         <div>${fbar('流量 ' + Math.round(G.flowOf()) + '/' + G.flowMax(), G.flowOf(), G.flowMax())}${G.flowFactor() < 1 ? `<small style="color:var(--red)">力量暫降為 ${G.fmtP(G.effP())}</small>` : ''}</div>
@@ -1508,11 +1759,19 @@ $('card').addEventListener('click', e => {
   else if (k.startsWith('e:')) G.choose(+k.slice(2));
   else if (k.startsWith('f:')) G.join(k.slice(2));
   else if (k.startsWith('fin:')) { s.res = ''; G.finChoose(k.slice(4)); }
+  else if (k === 'hg:start') { G.hgStart(); bgmUI(); }
+  else if (k === 'hg:go') G.hgGo();
   else if (k.startsWith('ap:')) { s.res = ''; G.airport(+k.slice(3)); }
   else if (k.startsWith('fw:')) { s.res = ''; G.finWinChoose(k.slice(3)); }
   else if (k.startsWith('a:')) { s.res = ''; G.act(k.slice(2)); }
   else if (k === 'moon') { s.res = ''; G.moonFight(); }
-  else if (k.startsWith('b:')) G.fightRound(k.slice(2));
+  else if (k.startsWith('b:')) {
+    const bRef = s && s.battle;
+    G.fightRound(k.slice(2));
+    const now = S();
+    if (bRef && (!now || now.phase !== 'battle' || now.battle !== bRef)) battleDone = bRef;   // 戰鬥結束 → 先顯示確認畫面
+  }
+  else if (k === 'bd:ok') battleDone = null;
   recordEnd();
   render();
   $('card').scrollIntoView({block: k === 'again' ? 'start' : 'nearest', behavior: 'smooth'});
